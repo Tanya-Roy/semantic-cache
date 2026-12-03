@@ -52,7 +52,7 @@ details are.
 | 13 | A better search: look further before saying "not covered" | done | 2026-12-03 |
 | 14 | A quote check on citations | done | 2026-12-03 |
 | 15 | Change the default threshold from 0.90 to 0.85 | done | 2026-12-04 |
-| 16 | Wrap-up: README, pinned library versions, git repository, upload to GitHub | local part done on 2026-12-04; the upload waits for a GitHub login | |
+| 16 | Wrap-up: README, pinned library versions, git repository, upload to GitHub | done | 2026-12-04 |
 
 Changes to the plan so far:
 
@@ -2917,7 +2917,11 @@ Requested on 2026-12-04: "let's wrap it up and upload to GitHub".
   down (`fastapi==0.165.0`, `uvicorn==0.54.0`,
   `sentence-transformers==6.3.0`, `anthropic==1.6.0`, `numpy==2.2.4`,
   `httpx==0.28.1`, `pytest==9.2.0`).
-- A git repository in `semantic-cache/` with one commit on the branch `main`.
+- A git repository in `semantic-cache/` on the branch `main`.
+- The repository on GitHub, public: `https://github.com/Tanya-Roy/semantic-cache`.
+  After the upload, the commit on GitHub was compared with the local one (the
+  same), and the file list was checked: 68 files, none from `data/` or
+  `.venv/`, no database and no `.env` file.
 - Checks before the commit: no API key in any file; `data/` and `.venv/` are
   not in the repository; 207 tests pass.
 
@@ -2969,8 +2973,10 @@ What is in the repository and what is not:
   are large and can be rebuilt.
 - **Exact versions in `requirements.txt`.** The project was only ever run with
   these, so they are what can be promised to work.
-- **One commit.** The history of the project is in this log, not in the
-  version control, because git was only set up at the end.
+- **One commit for the whole project.** The history of the project is in this
+  log, not in the version control, because git was only set up at the end.
+- **Public, as decided.** Visibility was asked before the upload, because a
+  public repository cannot be fully taken back once others have seen it.
 - **The README repeats the limits of the results next to the results.**
 
 ### Problems met while building
@@ -2978,7 +2984,7 @@ What is in the repository and what is not:
 | Problem | Cause | What was done |
 | --- | --- | --- |
 | The GitHub command line tool was "not found" | it is installed (`C:\Program Files\GitHub CLI\gh.exe`) but its folder is not on the search path of the shell used here | called by its full path |
-| The upload could not be done right away | the GitHub tool is not logged in to any account | the local repository was prepared and committed; the upload waits for the login |
+| The upload could not be done right away | the GitHub tool was not logged in to any account | the local repository was prepared and committed; after the login with `gh auth login` the repository was created and pushed in one command |
 | The folder was not a git repository | version control was never set up during the project | `git init` at the end, one commit |
 | The log contained the Windows user name in one path (step 7) | the path was copied from a real command | replaced by `you` before the first upload, and the commit was redone so that the name is not in the history either |
 
@@ -2995,6 +3001,9 @@ What is in the repository and what is not:
 
 ### Weaknesses that remain
 
+- **The commits show the name and email address from the git settings,** as
+  on every public repository. GitHub offers a private address for this
+  (Settings > Emails).
 - **A fresh install was never tested.** The environment on this machine
   borrows PyTorch from the system, so `pip install -r requirements.txt` on a
   clean machine has not been tried.
