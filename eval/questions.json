@@ -1,0 +1,802 @@
+[
+  {
+    "id": "q001",
+    "intent": "path-parameter",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I declare a path parameter?",
+    "in_docs": true
+  },
+  {
+    "id": "q002",
+    "intent": "path-parameter",
+    "kind": "paraphrase",
+    "refers_to": "q001",
+    "question": "What is the syntax for defining a parameter in the URL path?",
+    "in_docs": true
+  },
+  {
+    "id": "q003",
+    "intent": "path-parameter",
+    "kind": "paraphrase",
+    "refers_to": "q001",
+    "question": "How can I declare path parameters?",
+    "in_docs": true
+  },
+  {
+    "id": "q004",
+    "intent": "query-optional",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I make a query parameter optional?",
+    "in_docs": true
+  },
+  {
+    "id": "q005",
+    "intent": "query-optional",
+    "kind": "paraphrase",
+    "refers_to": "q004",
+    "question": "How can I make a query parameter not required?",
+    "in_docs": true
+  },
+  {
+    "id": "q006",
+    "intent": "query-optional",
+    "kind": "paraphrase",
+    "refers_to": "q004",
+    "question": "What is the way to give a query parameter a default so it can be left out?",
+    "in_docs": true
+  },
+  {
+    "id": "q007",
+    "intent": "request-body",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I read a JSON request body?",
+    "in_docs": true
+  },
+  {
+    "id": "q008",
+    "intent": "request-body",
+    "kind": "paraphrase",
+    "refers_to": "q007",
+    "question": "How do I receive JSON data sent in the body of a request?",
+    "in_docs": true
+  },
+  {
+    "id": "q009",
+    "intent": "query-max-length",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How can I limit the length of a query string parameter?",
+    "in_docs": true
+  },
+  {
+    "id": "q010",
+    "intent": "query-max-length",
+    "kind": "paraphrase",
+    "refers_to": "q009",
+    "question": "How do I set a maximum length for a query parameter string?",
+    "in_docs": true
+  },
+  {
+    "id": "q011",
+    "intent": "not-found-error",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I return a 404 error when an item is not found?",
+    "in_docs": true
+  },
+  {
+    "id": "q012",
+    "intent": "not-found-error",
+    "kind": "paraphrase",
+    "refers_to": "q011",
+    "question": "How can I respond with a 404 when the item does not exist?",
+    "in_docs": true
+  },
+  {
+    "id": "q013",
+    "intent": "upload-file",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I upload a file?",
+    "in_docs": true
+  },
+  {
+    "id": "q014",
+    "intent": "upload-file",
+    "kind": "paraphrase",
+    "refers_to": "q013",
+    "question": "How can I accept an uploaded file in an endpoint?",
+    "in_docs": true
+  },
+  {
+    "id": "q015",
+    "intent": "upload-file",
+    "kind": "paraphrase",
+    "refers_to": "q013",
+    "question": "What is the way to receive file uploads?",
+    "in_docs": true
+  },
+  {
+    "id": "q016",
+    "intent": "form-fields",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I receive form fields instead of JSON?",
+    "in_docs": true
+  },
+  {
+    "id": "q017",
+    "intent": "form-fields",
+    "kind": "paraphrase",
+    "refers_to": "q016",
+    "question": "How do I accept HTML form data rather than JSON?",
+    "in_docs": true
+  },
+  {
+    "id": "q018",
+    "intent": "background-task",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I run a task in the background after returning the response?",
+    "in_docs": true
+  },
+  {
+    "id": "q019",
+    "intent": "background-task",
+    "kind": "paraphrase",
+    "refers_to": "q018",
+    "question": "How can I execute a job in the background once the response has been sent?",
+    "in_docs": true
+  },
+  {
+    "id": "q020",
+    "intent": "cors",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I enable CORS?",
+    "in_docs": true
+  },
+  {
+    "id": "q021",
+    "intent": "cors",
+    "kind": "paraphrase",
+    "refers_to": "q020",
+    "question": "How can I turn on CORS?",
+    "in_docs": true
+  },
+  {
+    "id": "q022",
+    "intent": "cors",
+    "kind": "paraphrase",
+    "refers_to": "q020",
+    "question": "How do I allow requests from a different origin, such as my frontend?",
+    "in_docs": true
+  },
+  {
+    "id": "q023",
+    "intent": "testing",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I write tests for my application?",
+    "in_docs": true
+  },
+  {
+    "id": "q024",
+    "intent": "testing",
+    "kind": "paraphrase",
+    "refers_to": "q023",
+    "question": "How can I test my FastAPI app?",
+    "in_docs": true
+  },
+  {
+    "id": "q025",
+    "intent": "dependency-injection",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How does dependency injection work in FastAPI?",
+    "in_docs": true
+  },
+  {
+    "id": "q026",
+    "intent": "dependency-injection",
+    "kind": "paraphrase",
+    "refers_to": "q025",
+    "question": "What is dependency injection in FastAPI and how does it work?",
+    "in_docs": true
+  },
+  {
+    "id": "q027",
+    "intent": "oauth2-bearer",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I protect an endpoint with OAuth2 and a bearer token?",
+    "in_docs": true
+  },
+  {
+    "id": "q028",
+    "intent": "oauth2-bearer",
+    "kind": "paraphrase",
+    "refers_to": "q027",
+    "question": "How can I secure a route using OAuth2 with a bearer token?",
+    "in_docs": true
+  },
+  {
+    "id": "q029",
+    "intent": "multiple-files",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I split my application into multiple files?",
+    "in_docs": true
+  },
+  {
+    "id": "q030",
+    "intent": "multiple-files",
+    "kind": "paraphrase",
+    "refers_to": "q029",
+    "question": "How can I organise a large application across several files?",
+    "in_docs": true
+  },
+  {
+    "id": "q031",
+    "intent": "status-code",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I set the status code of a response?",
+    "in_docs": true
+  },
+  {
+    "id": "q032",
+    "intent": "status-code",
+    "kind": "paraphrase",
+    "refers_to": "q031",
+    "question": "How can I change the HTTP status code that an endpoint returns?",
+    "in_docs": true
+  },
+  {
+    "id": "q033",
+    "intent": "static-files",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I serve static files?",
+    "in_docs": true
+  },
+  {
+    "id": "q034",
+    "intent": "static-files",
+    "kind": "paraphrase",
+    "refers_to": "q033",
+    "question": "How can I serve files from a static directory?",
+    "in_docs": true
+  },
+  {
+    "id": "q035",
+    "intent": "websocket",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I create a WebSocket endpoint?",
+    "in_docs": true
+  },
+  {
+    "id": "q036",
+    "intent": "websocket",
+    "kind": "paraphrase",
+    "refers_to": "q035",
+    "question": "How can I add a WebSocket route?",
+    "in_docs": true
+  },
+  {
+    "id": "q037",
+    "intent": "startup-code",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I run code when the application starts up?",
+    "in_docs": true
+  },
+  {
+    "id": "q038",
+    "intent": "startup-code",
+    "kind": "paraphrase",
+    "refers_to": "q037",
+    "question": "How can I execute some code at application startup?",
+    "in_docs": true
+  },
+  {
+    "id": "q039",
+    "intent": "docker",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I deploy my app in a Docker container?",
+    "in_docs": true
+  },
+  {
+    "id": "q040",
+    "intent": "docker",
+    "kind": "paraphrase",
+    "refers_to": "q039",
+    "question": "How can I run my FastAPI application in Docker?",
+    "in_docs": true
+  },
+  {
+    "id": "q041",
+    "intent": "docker",
+    "kind": "paraphrase",
+    "refers_to": "q039",
+    "question": "How do I build a container image for my app?",
+    "in_docs": true
+  },
+  {
+    "id": "q042",
+    "intent": "async-or-def",
+    "kind": "new",
+    "refers_to": null,
+    "question": "When should I use async def instead of def?",
+    "in_docs": true
+  },
+  {
+    "id": "q043",
+    "intent": "async-or-def",
+    "kind": "paraphrase",
+    "refers_to": "q042",
+    "question": "Should my path operation function be async def or a normal def?",
+    "in_docs": true
+  },
+  {
+    "id": "q044",
+    "intent": "middleware",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I add a middleware?",
+    "in_docs": true
+  },
+  {
+    "id": "q045",
+    "intent": "read-cookie",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I read a cookie from the request?",
+    "in_docs": true
+  },
+  {
+    "id": "q046",
+    "intent": "read-cookie",
+    "kind": "paraphrase",
+    "refers_to": "q045",
+    "question": "How can I get the value of a cookie sent by the client?",
+    "in_docs": true
+  },
+  {
+    "id": "q047",
+    "intent": "read-header",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I read a request header?",
+    "in_docs": true
+  },
+  {
+    "id": "q048",
+    "intent": "read-header",
+    "kind": "paraphrase",
+    "refers_to": "q047",
+    "question": "How can I access a header from the incoming request?",
+    "in_docs": true
+  },
+  {
+    "id": "q049",
+    "intent": "hide-password-field",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I hide a password field in the response?",
+    "in_docs": true
+  },
+  {
+    "id": "q050",
+    "intent": "hide-password-field",
+    "kind": "paraphrase",
+    "refers_to": "q049",
+    "question": "How can I keep the password out of the data my endpoint returns?",
+    "in_docs": true
+  },
+  {
+    "id": "q051",
+    "intent": "settings-env",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I read settings from environment variables?",
+    "in_docs": true
+  },
+  {
+    "id": "q052",
+    "intent": "settings-env",
+    "kind": "paraphrase",
+    "refers_to": "q051",
+    "question": "How can I load configuration from environment variables?",
+    "in_docs": true
+  },
+  {
+    "id": "q053",
+    "intent": "path-order",
+    "kind": "new",
+    "refers_to": null,
+    "question": "Why do I have to declare /users/me before /users/{user_id}?",
+    "in_docs": true
+  },
+  {
+    "id": "q054",
+    "intent": "path-order",
+    "kind": "paraphrase",
+    "refers_to": "q053",
+    "question": "Why does the order of /users/me and /users/{user_id} matter?",
+    "in_docs": true
+  },
+  {
+    "id": "q055",
+    "intent": "path-enum",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I restrict a path parameter to a fixed set of values?",
+    "in_docs": true
+  },
+  {
+    "id": "q056",
+    "intent": "path-enum",
+    "kind": "paraphrase",
+    "refers_to": "q055",
+    "question": "How can I limit a path parameter to predefined values?",
+    "in_docs": true
+  },
+  {
+    "id": "q057",
+    "intent": "path-greater-than-zero",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I require a path parameter to be greater than zero?",
+    "in_docs": true
+  },
+  {
+    "id": "q058",
+    "intent": "nested-model",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I declare a request body with a nested model?",
+    "in_docs": true
+  },
+  {
+    "id": "q059",
+    "intent": "two-body-models",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How can I receive two different Pydantic models in one request body?",
+    "in_docs": true
+  },
+  {
+    "id": "q060",
+    "intent": "tags",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I group path operations with tags in the docs?",
+    "in_docs": true
+  },
+  {
+    "id": "q061",
+    "intent": "tags",
+    "kind": "paraphrase",
+    "refers_to": "q060",
+    "question": "How can I use tags to organise endpoints in the documentation?",
+    "in_docs": true
+  },
+  {
+    "id": "q062",
+    "intent": "deprecate-operation",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I mark a path operation as deprecated?",
+    "in_docs": true
+  },
+  {
+    "id": "q063",
+    "intent": "exception-handler",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I add a custom exception handler?",
+    "in_docs": true
+  },
+  {
+    "id": "q064",
+    "intent": "exception-handler",
+    "kind": "paraphrase",
+    "refers_to": "q063",
+    "question": "How can I register my own exception handler?",
+    "in_docs": true
+  },
+  {
+    "id": "q065",
+    "intent": "dependency-with-yield",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I create a dependency that cleans up after the response?",
+    "in_docs": true
+  },
+  {
+    "id": "q066",
+    "intent": "global-dependency",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I apply a dependency to every route in the application?",
+    "in_docs": true
+  },
+  {
+    "id": "q067",
+    "intent": "sql-database",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I use a SQL database with FastAPI?",
+    "in_docs": true
+  },
+  {
+    "id": "q068",
+    "intent": "sql-database",
+    "kind": "paraphrase",
+    "refers_to": "q067",
+    "question": "How can I connect my app to a relational database?",
+    "in_docs": true
+  },
+  {
+    "id": "q069",
+    "intent": "create-jwt",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I create JWT access tokens?",
+    "in_docs": true
+  },
+  {
+    "id": "q070",
+    "intent": "create-jwt",
+    "kind": "paraphrase",
+    "refers_to": "q069",
+    "question": "How do I generate a JWT token for authentication?",
+    "in_docs": true
+  },
+  {
+    "id": "q071",
+    "intent": "jinja-templates",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I render HTML templates with Jinja2?",
+    "in_docs": true
+  },
+  {
+    "id": "q072",
+    "intent": "html-response",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I return an HTML response?",
+    "in_docs": true
+  },
+  {
+    "id": "q073",
+    "intent": "server-sent-events",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I send server-sent events?",
+    "in_docs": true
+  },
+  {
+    "id": "q074",
+    "intent": "worker-processes",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I run multiple worker processes?",
+    "in_docs": true
+  },
+  {
+    "id": "q075",
+    "intent": "docs-url",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I change the URL of the interactive docs?",
+    "in_docs": true
+  },
+  {
+    "id": "q076",
+    "intent": "override-dependency",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I override a dependency in tests?",
+    "in_docs": true
+  },
+  {
+    "id": "q077",
+    "intent": "override-dependency",
+    "kind": "paraphrase",
+    "refers_to": "q076",
+    "question": "How can I replace a dependency with a fake one during testing?",
+    "in_docs": true
+  },
+  {
+    "id": "q078",
+    "intent": "kafka",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I connect FastAPI to Kafka?",
+    "in_docs": false
+  },
+  {
+    "id": "q079",
+    "intent": "kafka",
+    "kind": "paraphrase",
+    "refers_to": "q078",
+    "question": "How can I use Kafka with FastAPI?",
+    "in_docs": false
+  },
+  {
+    "id": "q080",
+    "intent": "rate-limiting",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I add rate limiting to my API?",
+    "in_docs": false
+  },
+  {
+    "id": "q081",
+    "intent": "cron-job",
+    "kind": "new",
+    "refers_to": null,
+    "question": "How do I schedule a cron job in FastAPI?",
+    "in_docs": false
+  },
+  {
+    "id": "q082",
+    "intent": "query-required",
+    "kind": "lookalike",
+    "refers_to": "q004",
+    "question": "How do I make a query parameter required?",
+    "in_docs": true
+  },
+  {
+    "id": "q083",
+    "intent": "query-required",
+    "kind": "paraphrase",
+    "refers_to": "q082",
+    "question": "How do I force a query parameter to be mandatory?",
+    "in_docs": true
+  },
+  {
+    "id": "q084",
+    "intent": "query-parameter",
+    "kind": "lookalike",
+    "refers_to": "q001",
+    "question": "How do I declare a query parameter?",
+    "in_docs": true
+  },
+  {
+    "id": "q085",
+    "intent": "download-file",
+    "kind": "lookalike",
+    "refers_to": "q013",
+    "question": "How do I return a file for download?",
+    "in_docs": true
+  },
+  {
+    "id": "q086",
+    "intent": "download-file",
+    "kind": "paraphrase",
+    "refers_to": "q085",
+    "question": "How can I send a file back to the user as a download?",
+    "in_docs": true
+  },
+  {
+    "id": "q087",
+    "intent": "set-cookie",
+    "kind": "lookalike",
+    "refers_to": "q045",
+    "question": "How do I set a cookie in the response?",
+    "in_docs": true
+  },
+  {
+    "id": "q088",
+    "intent": "set-cookie",
+    "kind": "paraphrase",
+    "refers_to": "q087",
+    "question": "How can I send a cookie back to the client?",
+    "in_docs": true
+  },
+  {
+    "id": "q089",
+    "intent": "response-header",
+    "kind": "lookalike",
+    "refers_to": "q047",
+    "question": "How do I add a custom header to the response?",
+    "in_docs": true
+  },
+  {
+    "id": "q090",
+    "intent": "deprecate-query",
+    "kind": "lookalike",
+    "refers_to": "q062",
+    "question": "How do I mark a query parameter as deprecated?",
+    "in_docs": true
+  },
+  {
+    "id": "q091",
+    "intent": "xml-response",
+    "kind": "lookalike",
+    "refers_to": "q072",
+    "question": "How do I return an XML response?",
+    "in_docs": true
+  },
+  {
+    "id": "q092",
+    "intent": "xml-response",
+    "kind": "paraphrase",
+    "refers_to": "q091",
+    "question": "How can I send XML back from an endpoint?",
+    "in_docs": true
+  },
+  {
+    "id": "q093",
+    "intent": "forms-and-files",
+    "kind": "lookalike",
+    "refers_to": "q016",
+    "question": "How do I receive form fields and files in the same request?",
+    "in_docs": true
+  },
+  {
+    "id": "q094",
+    "intent": "test-websocket",
+    "kind": "lookalike",
+    "refers_to": "q023",
+    "question": "How do I write tests for a WebSocket endpoint?",
+    "in_docs": true
+  },
+  {
+    "id": "q095",
+    "intent": "deploy-without-docker",
+    "kind": "lookalike",
+    "refers_to": "q039",
+    "question": "How do I deploy my app without a Docker container?",
+    "in_docs": true
+  },
+  {
+    "id": "q096",
+    "intent": "http-basic",
+    "kind": "lookalike",
+    "refers_to": "q027",
+    "question": "How do I protect an endpoint with HTTP Basic authentication?",
+    "in_docs": true
+  },
+  {
+    "id": "q097",
+    "intent": "tag-descriptions",
+    "kind": "lookalike",
+    "refers_to": "q060",
+    "question": "How do I add a description to the tags shown in the docs?",
+    "in_docs": true
+  },
+  {
+    "id": "q098",
+    "intent": "hide-operation",
+    "kind": "lookalike",
+    "refers_to": "q049",
+    "question": "How do I hide a path operation from the docs?",
+    "in_docs": true
+  },
+  {
+    "id": "q099",
+    "intent": "router-dependency",
+    "kind": "lookalike",
+    "refers_to": "q066",
+    "question": "How do I apply a dependency to all routes of one router?",
+    "in_docs": true
+  },
+  {
+    "id": "q100",
+    "intent": "verify-jwt",
+    "kind": "lookalike",
+    "refers_to": "q069",
+    "question": "How do I verify a JWT token and get the current user?",
+    "in_docs": true
+  }
+]

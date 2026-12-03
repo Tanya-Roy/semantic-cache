@@ -1,0 +1,575 @@
+{
+  "comparison": [
+    {
+      "threshold": 0.8,
+      "questions": 100,
+      "hits": 21,
+      "misses": 79,
+      "errors": 0,
+      "hit_rate": 0.21,
+      "correct_reuses": 17,
+      "wrong_reuses": 4,
+      "wrong_share_of_hits": 0.19047619047619047,
+      "paraphrases": 40,
+      "paraphrase_hits": 18,
+      "paraphrase_hits_right_topic": 17,
+      "paraphrase_hits_still_correct": 14,
+      "paraphrase_still_correct_share": 0.7777777777777778,
+      "lookalikes": 15,
+      "lookalike_hits": 3,
+      "average_hit_latency_ms": 25.754223827139608,
+      "average_miss_latency_ms": 1842.491558229822,
+      "cost_usd": 0.019880500000000002,
+      "saved_usd": 0.0052696,
+      "saved_by_correct_reuses_usd": 0.0041893
+    },
+    {
+      "threshold": 0.85,
+      "questions": 100,
+      "hits": 16,
+      "misses": 84,
+      "errors": 0,
+      "hit_rate": 0.16,
+      "correct_reuses": 12,
+      "wrong_reuses": 4,
+      "wrong_share_of_hits": 0.25,
+      "paraphrases": 40,
+      "paraphrase_hits": 13,
+      "paraphrase_hits_right_topic": 12,
+      "paraphrase_hits_still_correct": 9,
+      "paraphrase_still_correct_share": 0.6923076923076923,
+      "lookalikes": 15,
+      "lookalike_hits": 3,
+      "average_hit_latency_ms": 47.906362495268695,
+      "average_miss_latency_ms": 1930.322601182741,
+      "cost_usd": 0.0213648,
+      "saved_usd": 0.0039134,
+      "saved_by_correct_reuses_usd": 0.0028236
+    },
+    {
+      "threshold": 0.9,
+      "questions": 100,
+      "hits": 9,
+      "misses": 91,
+      "errors": 0,
+      "hit_rate": 0.09,
+      "correct_reuses": 8,
+      "wrong_reuses": 1,
+      "wrong_share_of_hits": 0.1111111111111111,
+      "paraphrases": 40,
+      "paraphrase_hits": 9,
+      "paraphrase_hits_right_topic": 8,
+      "paraphrase_hits_still_correct": 7,
+      "paraphrase_still_correct_share": 0.7777777777777778,
+      "lookalikes": 15,
+      "lookalike_hits": 0,
+      "average_hit_latency_ms": 21.118288872660035,
+      "average_miss_latency_ms": 1909.0415428566573,
+      "cost_usd": 0.023454100000000002,
+      "saved_usd": 0.0021422999999999998,
+      "saved_by_correct_reuses_usd": 0.0018798
+    },
+    {
+      "threshold": 0.95,
+      "questions": 100,
+      "hits": 3,
+      "misses": 97,
+      "errors": 0,
+      "hit_rate": 0.03,
+      "correct_reuses": 2,
+      "wrong_reuses": 1,
+      "wrong_share_of_hits": 0.3333333333333333,
+      "paraphrases": 40,
+      "paraphrase_hits": 3,
+      "paraphrase_hits_right_topic": 2,
+      "paraphrase_hits_still_correct": 1,
+      "paraphrase_still_correct_share": 0.3333333333333333,
+      "lookalikes": 15,
+      "lookalike_hits": 0,
+      "average_hit_latency_ms": 25.04016668535769,
+      "average_miss_latency_ms": 1941.0322340212513,
+      "cost_usd": 0.0249154,
+      "saved_usd": 0.0006137,
+      "saved_by_correct_reuses_usd": 0.0003937
+    }
+  ],
+  "answer_stability": {
+    "questions_answered_more_than_once": 91,
+    "changed_between_runs": [
+      "q027",
+      "q048"
+    ]
+  },
+  "pairs": [
+    {
+      "kind": "paraphrase",
+      "id": "q002",
+      "question": "What is the syntax for defining a parameter in the URL path?",
+      "refers_to": "q001",
+      "other_question": "How do I declare a path parameter?",
+      "similarity": 0.7666929960250854
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q003",
+      "question": "How can I declare path parameters?",
+      "refers_to": "q001",
+      "other_question": "How do I declare a path parameter?",
+      "similarity": 0.9648537039756775
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q005",
+      "question": "How can I make a query parameter not required?",
+      "refers_to": "q004",
+      "other_question": "How do I make a query parameter optional?",
+      "similarity": 0.8840907216072083
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q006",
+      "question": "What is the way to give a query parameter a default so it can be left out?",
+      "refers_to": "q004",
+      "other_question": "How do I make a query parameter optional?",
+      "similarity": 0.7827727198600769
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q008",
+      "question": "How do I receive JSON data sent in the body of a request?",
+      "refers_to": "q007",
+      "other_question": "How do I read a JSON request body?",
+      "similarity": 0.8757702112197876
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q010",
+      "question": "How do I set a maximum length for a query parameter string?",
+      "refers_to": "q009",
+      "other_question": "How can I limit the length of a query string parameter?",
+      "similarity": 0.9439542889595032
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q012",
+      "question": "How can I respond with a 404 when the item does not exist?",
+      "refers_to": "q011",
+      "other_question": "How do I return a 404 error when an item is not found?",
+      "similarity": 0.9125555753707886
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q014",
+      "question": "How can I accept an uploaded file in an endpoint?",
+      "refers_to": "q013",
+      "other_question": "How do I upload a file?",
+      "similarity": 0.5820903778076172
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q015",
+      "question": "What is the way to receive file uploads?",
+      "refers_to": "q013",
+      "other_question": "How do I upload a file?",
+      "similarity": 0.7163511514663696
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q017",
+      "question": "How do I accept HTML form data rather than JSON?",
+      "refers_to": "q016",
+      "other_question": "How do I receive form fields instead of JSON?",
+      "similarity": 0.7626895308494568
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q019",
+      "question": "How can I execute a job in the background once the response has been sent?",
+      "refers_to": "q018",
+      "other_question": "How do I run a task in the background after returning the response?",
+      "similarity": 0.8210833668708801
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q021",
+      "question": "How can I turn on CORS?",
+      "refers_to": "q020",
+      "other_question": "How do I enable CORS?",
+      "similarity": 0.8688646554946899
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q022",
+      "question": "How do I allow requests from a different origin, such as my frontend?",
+      "refers_to": "q020",
+      "other_question": "How do I enable CORS?",
+      "similarity": 0.25989067554473877
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q024",
+      "question": "How can I test my FastAPI app?",
+      "refers_to": "q023",
+      "other_question": "How do I write tests for my application?",
+      "similarity": 0.5391641855239868
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q026",
+      "question": "What is dependency injection in FastAPI and how does it work?",
+      "refers_to": "q025",
+      "other_question": "How does dependency injection work in FastAPI?",
+      "similarity": 0.9803150296211243
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q028",
+      "question": "How can I secure a route using OAuth2 with a bearer token?",
+      "refers_to": "q027",
+      "other_question": "How do I protect an endpoint with OAuth2 and a bearer token?",
+      "similarity": 0.7341060042381287
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q030",
+      "question": "How can I organise a large application across several files?",
+      "refers_to": "q029",
+      "other_question": "How do I split my application into multiple files?",
+      "similarity": 0.7589596509933472
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q032",
+      "question": "How can I change the HTTP status code that an endpoint returns?",
+      "refers_to": "q031",
+      "other_question": "How do I set the status code of a response?",
+      "similarity": 0.6917427182197571
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q034",
+      "question": "How can I serve files from a static directory?",
+      "refers_to": "q033",
+      "other_question": "How do I serve static files?",
+      "similarity": 0.9047290086746216
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q036",
+      "question": "How can I add a WebSocket route?",
+      "refers_to": "q035",
+      "other_question": "How do I create a WebSocket endpoint?",
+      "similarity": 0.7721587419509888
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q038",
+      "question": "How can I execute some code at application startup?",
+      "refers_to": "q037",
+      "other_question": "How do I run code when the application starts up?",
+      "similarity": 0.863439679145813
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q040",
+      "question": "How can I run my FastAPI application in Docker?",
+      "refers_to": "q039",
+      "other_question": "How do I deploy my app in a Docker container?",
+      "similarity": 0.5885196328163147
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q041",
+      "question": "How do I build a container image for my app?",
+      "refers_to": "q039",
+      "other_question": "How do I deploy my app in a Docker container?",
+      "similarity": 0.635137140750885
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q043",
+      "question": "Should my path operation function be async def or a normal def?",
+      "refers_to": "q042",
+      "other_question": "When should I use async def instead of def?",
+      "similarity": 0.7604036331176758
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q046",
+      "question": "How can I get the value of a cookie sent by the client?",
+      "refers_to": "q045",
+      "other_question": "How do I read a cookie from the request?",
+      "similarity": 0.7588483691215515
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q048",
+      "question": "How can I access a header from the incoming request?",
+      "refers_to": "q047",
+      "other_question": "How do I read a request header?",
+      "similarity": 0.8454545140266418
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q050",
+      "question": "How can I keep the password out of the data my endpoint returns?",
+      "refers_to": "q049",
+      "other_question": "How do I hide a password field in the response?",
+      "similarity": 0.6485059857368469
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q052",
+      "question": "How can I load configuration from environment variables?",
+      "refers_to": "q051",
+      "other_question": "How do I read settings from environment variables?",
+      "similarity": 0.811618447303772
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q054",
+      "question": "Why does the order of /users/me and /users/{user_id} matter?",
+      "refers_to": "q053",
+      "other_question": "Why do I have to declare /users/me before /users/{user_id}?",
+      "similarity": 0.8220086097717285
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q056",
+      "question": "How can I limit a path parameter to predefined values?",
+      "refers_to": "q055",
+      "other_question": "How do I restrict a path parameter to a fixed set of values?",
+      "similarity": 0.911170482635498
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q061",
+      "question": "How can I use tags to organise endpoints in the documentation?",
+      "refers_to": "q060",
+      "other_question": "How do I group path operations with tags in the docs?",
+      "similarity": 0.5963507890701294
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q064",
+      "question": "How can I register my own exception handler?",
+      "refers_to": "q063",
+      "other_question": "How do I add a custom exception handler?",
+      "similarity": 0.8563680052757263
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q068",
+      "question": "How can I connect my app to a relational database?",
+      "refers_to": "q067",
+      "other_question": "How do I use a SQL database with FastAPI?",
+      "similarity": 0.4593614637851715
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q070",
+      "question": "How do I generate a JWT token for authentication?",
+      "refers_to": "q069",
+      "other_question": "How do I create JWT access tokens?",
+      "similarity": 0.8141040802001953
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q077",
+      "question": "How can I replace a dependency with a fake one during testing?",
+      "refers_to": "q076",
+      "other_question": "How do I override a dependency in tests?",
+      "similarity": 0.7862792015075684
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q079",
+      "question": "How can I use Kafka with FastAPI?",
+      "refers_to": "q078",
+      "other_question": "How do I connect FastAPI to Kafka?",
+      "similarity": 0.9252059459686279
+    },
+    {
+      "kind": "lookalike",
+      "id": "q082",
+      "question": "How do I make a query parameter required?",
+      "refers_to": "q004",
+      "other_question": "How do I make a query parameter optional?",
+      "similarity": 0.8530895709991455
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q083",
+      "question": "How do I force a query parameter to be mandatory?",
+      "refers_to": "q082",
+      "other_question": "How do I make a query parameter required?",
+      "similarity": 0.9153159856796265
+    },
+    {
+      "kind": "lookalike",
+      "id": "q084",
+      "question": "How do I declare a query parameter?",
+      "refers_to": "q001",
+      "other_question": "How do I declare a path parameter?",
+      "similarity": 0.5182361602783203
+    },
+    {
+      "kind": "lookalike",
+      "id": "q085",
+      "question": "How do I return a file for download?",
+      "refers_to": "q013",
+      "other_question": "How do I upload a file?",
+      "similarity": 0.48352909088134766
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q086",
+      "question": "How can I send a file back to the user as a download?",
+      "refers_to": "q085",
+      "other_question": "How do I return a file for download?",
+      "similarity": 0.7929133176803589
+    },
+    {
+      "kind": "lookalike",
+      "id": "q087",
+      "question": "How do I set a cookie in the response?",
+      "refers_to": "q045",
+      "other_question": "How do I read a cookie from the request?",
+      "similarity": 0.7857440114021301
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q088",
+      "question": "How can I send a cookie back to the client?",
+      "refers_to": "q087",
+      "other_question": "How do I set a cookie in the response?",
+      "similarity": 0.6884394288063049
+    },
+    {
+      "kind": "lookalike",
+      "id": "q089",
+      "question": "How do I add a custom header to the response?",
+      "refers_to": "q047",
+      "other_question": "How do I read a request header?",
+      "similarity": 0.6383212208747864
+    },
+    {
+      "kind": "lookalike",
+      "id": "q090",
+      "question": "How do I mark a query parameter as deprecated?",
+      "refers_to": "q062",
+      "other_question": "How do I mark a path operation as deprecated?",
+      "similarity": 0.4954994320869446
+    },
+    {
+      "kind": "lookalike",
+      "id": "q091",
+      "question": "How do I return an XML response?",
+      "refers_to": "q072",
+      "other_question": "How do I return an HTML response?",
+      "similarity": 0.7148413062095642
+    },
+    {
+      "kind": "paraphrase",
+      "id": "q092",
+      "question": "How can I send XML back from an endpoint?",
+      "refers_to": "q091",
+      "other_question": "How do I return an XML response?",
+      "similarity": 0.6988295316696167
+    },
+    {
+      "kind": "lookalike",
+      "id": "q093",
+      "question": "How do I receive form fields and files in the same request?",
+      "refers_to": "q016",
+      "other_question": "How do I receive form fields instead of JSON?",
+      "similarity": 0.5619631409645081
+    },
+    {
+      "kind": "lookalike",
+      "id": "q094",
+      "question": "How do I write tests for a WebSocket endpoint?",
+      "refers_to": "q023",
+      "other_question": "How do I write tests for my application?",
+      "similarity": 0.4865454435348511
+    },
+    {
+      "kind": "lookalike",
+      "id": "q095",
+      "question": "How do I deploy my app without a Docker container?",
+      "refers_to": "q039",
+      "other_question": "How do I deploy my app in a Docker container?",
+      "similarity": 0.8906346559524536
+    },
+    {
+      "kind": "lookalike",
+      "id": "q096",
+      "question": "How do I protect an endpoint with HTTP Basic authentication?",
+      "refers_to": "q027",
+      "other_question": "How do I protect an endpoint with OAuth2 and a bearer token?",
+      "similarity": 0.7058778405189514
+    },
+    {
+      "kind": "lookalike",
+      "id": "q097",
+      "question": "How do I add a description to the tags shown in the docs?",
+      "refers_to": "q060",
+      "other_question": "How do I group path operations with tags in the docs?",
+      "similarity": 0.4677852392196655
+    },
+    {
+      "kind": "lookalike",
+      "id": "q098",
+      "question": "How do I hide a path operation from the docs?",
+      "refers_to": "q049",
+      "other_question": "How do I hide a password field in the response?",
+      "similarity": 0.27675631642341614
+    },
+    {
+      "kind": "lookalike",
+      "id": "q099",
+      "question": "How do I apply a dependency to all routes of one router?",
+      "refers_to": "q066",
+      "other_question": "How do I apply a dependency to every route in the application?",
+      "similarity": 0.8911455869674683
+    },
+    {
+      "kind": "lookalike",
+      "id": "q100",
+      "question": "How do I verify a JWT token and get the current user?",
+      "refers_to": "q069",
+      "other_question": "How do I create JWT access tokens?",
+      "similarity": 0.5922461152076721
+    }
+  ],
+  "pair_counts": [
+    {
+      "threshold": 0.8,
+      "paraphrases": 40,
+      "paraphrases_at_or_above": 18,
+      "lookalikes": 15,
+      "lookalikes_at_or_above": 3
+    },
+    {
+      "threshold": 0.85,
+      "paraphrases": 40,
+      "paraphrases_at_or_above": 13,
+      "lookalikes": 15,
+      "lookalikes_at_or_above": 3
+    },
+    {
+      "threshold": 0.9,
+      "paraphrases": 40,
+      "paraphrases_at_or_above": 8,
+      "lookalikes": 15,
+      "lookalikes_at_or_above": 0
+    },
+    {
+      "threshold": 0.95,
+      "paraphrases": 40,
+      "paraphrases_at_or_above": 2,
+      "lookalikes": 15,
+      "lookalikes_at_or_above": 0
+    }
+  ]
+}

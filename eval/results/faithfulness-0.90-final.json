@@ -1,0 +1,1899 @@
+{
+  "run": "0.90-final",
+  "checker_model": "claude-haiku-5-5",
+  "summary": {
+    "answers": 87,
+    "checked": 87,
+    "sources_not_reproduced": 0,
+    "errors": 0,
+    "fully_supported": 82,
+    "with_problems": 5,
+    "share_with_problems": 0.05747126436781609,
+    "statements": 381,
+    "problems": 5,
+    "problems_by_kind": {
+      "not_in_sources": 5,
+      "contradicts_sources": 0,
+      "cited_wrong_source": 0
+    },
+    "input_tokens": 160395,
+    "output_tokens": 30764,
+    "cost_usd": 0.0314215
+  },
+  "answers": [
+    {
+      "question": "How can I limit the length of a query string parameter?",
+      "answer": "Use the `max_length` parameter of `Query`. The sources show that `q` can be declared with `Query(default=None, max_length=50)`, which validates the data, shows a clear error when it is invalid, and documents the parameter in the OpenAPI schema [3]:\n\n```Python\nq: str | None = Query(default=None, max_length=50)\n```\n\nThis enforces that when `q` is provided, its length does not exceed 50 characters [1]. The sources also note that query parameters declared with `Query` are needed for list types, but they do not cover this length limit beyond the `max_length` example [2].",
+      "sources": [
+        "tutorial/query-params-str-validations.md#2",
+        "tutorial/query-params-str-validations.md#19",
+        "tutorial/query-params-str-validations.md#8",
+        "tutorial/query-params.md#6"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1754,
+      "output_tokens": 477,
+      "cost_usd": 0.0004139,
+      "status": "checked"
+    },
+    {
+      "question": "How do I require a path parameter to be greater than zero?",
+      "answer": "Use the `gt` argument of `Path` with `Annotated`. Setting `gt=0` requires the value to be greater than zero, as in this example, which also sets `le=1000`:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Path\n\napp = FastAPI()\n\n\n@app.get(\"/items/{item_id}\")\nasync def read_items(\n    item_id: Annotated[int, Path(title=\"The ID of the item to get\", gt=0, le=1000)],\n    q: str,\n):\n    results = {\"item_id\": item_id}\n    if q:\n        results.update({\"q\": q})\n    return results\n```\n\n`gt` stands for \"greater than\" [1].",
+      "sources": [
+        "tutorial/path-params-numeric-validations.md#9",
+        "tutorial/path-params.md#20",
+        "tutorial/dependencies/dependencies-in-path-operation-decorators.md#8",
+        "tutorial/path-params-numeric-validations.md#6"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 2047,
+      "output_tokens": 304,
+      "cost_usd": 0.00035670000000000005,
+      "status": "checked"
+    },
+    {
+      "question": "How do I read a JSON request body?",
+      "answer": "The excerpts only partly cover this. They say you can use Starlette's `Request` object directly when you need to, but that data read from it directly (for example, the body) is not validated, converted or documented by FastAPI [1]. They do not show the code for reading a JSON body from the `Request` object, so the exact method is not covered. They also note that form fields cannot be combined with `Body` fields expected as JSON, because the request body is encoded as `application/x-www-form-urlencoded` rather than `application/json` [2].",
+      "sources": [
+        "advanced/using-request-directly.md#2",
+        "tutorial/request-forms.md#7",
+        "tutorial/schema-extra-example.md#9",
+        "advanced/generate-clients.md#5"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1819,
+      "output_tokens": 431,
+      "cost_usd": 0.00039739999999999996,
+      "status": "checked"
+    },
+    {
+      "question": "How do I create a WebSocket endpoint?",
+      "answer": "The excerpts show only part of this. They say FastAPI provides the `WebSocket` class, which you can also import from Starlette with `from starlette.websockets import WebSocket` [2]. They also say that the `websockets` library is needed in your project, installed with `uv add websockets` [3]. The excerpts do not include the code for defining a WebSocket endpoint itself (the route decorator and handler function), so I can't show that from these sources.",
+      "sources": [
+        "advanced/websockets.md#3",
+        "advanced/websockets.md#7",
+        "advanced/websockets.md#2",
+        "advanced/websockets.md#21"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1796,
+      "output_tokens": 16,
+      "cost_usd": 0.00018760000000000003,
+      "status": "checked"
+    },
+    {
+      "question": "How do I render HTML templates with Jinja2?",
+      "answer": "Create a `Jinja2Templates` object with the template directory, declare a `Request` parameter in the path operation, and return a `TemplateResponse` with the template name, the request, and a context dictionary. Example from the docs:\n\n```python\nfrom fastapi import FastAPI, Request\nfrom fastapi.responses import HTMLResponse\nfrom fastapi.templating import Jinja2Templates\n\napp = FastAPI()\n\ntemplates = Jinja2Templates(directory=\"templates\")\n\n@app.get(\"/items/{id}\", response_class=HTMLResponse)\nasync def read_item(request: Request, id: str):\n    return templates.TemplateResponse(\n        request=request, name=\"item.html\", context={\"id\": id}\n    )\n```\n\nThe template is written in `templates/item.html`, and values from the context dictionary are shown with Jinja2 syntax such as `{{ id }}` [2][3][4]. Declaring `response_class=HTMLResponse` lets the docs UI know the response is HTML [1]. The sources do not cover installing Jinja2 itself.",
+      "sources": [
+        "advanced/templates.md#4",
+        "advanced/templates.md#3",
+        "advanced/templates.md#5",
+        "advanced/templates.md#6"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 2219,
+      "output_tokens": 425,
+      "cost_usd": 0.0004344,
+      "status": "checked"
+    },
+    {
+      "question": "How do I return a 404 error when an item is not found?",
+      "answer": "Raise an `HTTPException` with `status_code=404` when the item is missing. Example:\n\n```python\nfrom fastapi import FastAPI, HTTPException\n\napp = FastAPI()\n\nitems = {\"foo\": \"The Foo Wrestlers\"}\n\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: str):\n    if item_id not in items:\n        raise HTTPException(status_code=404, detail=\"Item not found\")\n    return {\"item\": items[item_id]}\n```\n\nThe client then receives an HTTP status code of 404 and the JSON response `{\"detail\": \"Item not found\"}` [1][2]. The `detail` parameter can be any value that can be converted to JSON, not only a string [2].",
+      "sources": [
+        "tutorial/handling-errors.md#5",
+        "tutorial/handling-errors.md#6",
+        "tutorial/handling-errors.md#3",
+        "tutorial/frontend.md#5"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 2127,
+      "output_tokens": 16,
+      "cost_usd": 0.00022070000000000002,
+      "status": "checked"
+    },
+    {
+      "question": "How do I make a query parameter optional?",
+      "answer": "Set the parameter's default to `None` in the function signature. FastAPI then treats it as an optional query parameter, and it is `None` when the client omits it [2]:\n\n```python\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: str, q: str | None = None):\n    if q:\n        return {\"item_id\": item_id, \"q\": q}\n    return {\"item_id\": item_id}\n```\n\nFastAPI sees that `item_id` is a path parameter and `q` is not, so `q` is a query parameter [2].\n\nIf you prefer the explicit form, you can use `Query` with a default of `None`: `q: str | None = Query(default=None)` makes the parameter optional and declares it as a query parameter [4]. The sources also show an alternative with `Query(default=None, max_length=50)`, which adds validation [4].",
+      "sources": [
+        "tutorial/query-params-str-validations.md#19",
+        "tutorial/query-params.md#4",
+        "tutorial/query-params.md#6",
+        "tutorial/query-params-str-validations.md#8"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1993,
+      "output_tokens": 557,
+      "cost_usd": 0.0004778,
+      "status": "checked"
+    },
+    {
+      "question": "How does dependency injection work in FastAPI?",
+      "answer": "In FastAPI, a path operation function can declare the things it requires to work, called dependencies. FastAPI then takes care of providing those dependencies, which is called \"injecting\" them [1]. You never call path operation functions directly; FastAPI calls them with the correct parameters and extracts the data from the request [2]. A path operation function can also declare that it depends on something that should be executed before it, and FastAPI executes that and injects the results [2]. The sources do not include a code example showing how to declare a dependency.",
+      "sources": [
+        "tutorial/dependencies/index.md#2",
+        "tutorial/dependencies/index.md#13",
+        "tutorial/dependencies/index.md#1",
+        "tutorial/dependencies/index.md#15"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1829,
+      "output_tokens": 16,
+      "cost_usd": 0.0001909,
+      "status": "checked"
+    },
+    {
+      "question": "How do I restrict a path parameter to a fixed set of values?",
+      "answer": "Use a standard Python `Enum` for the path parameter. The sources say that if a path operation receives a path parameter but its possible valid values should be predefined, you can use a standard Python `Enum` (Enumeration) [1]. The interactive docs can then show the available values [2]. The value received by the path operation is an enumeration member [3]. The sources do not include the example code showing how to declare the Enum class or the path operation.",
+      "sources": [
+        "tutorial/path-params.md#10",
+        "tutorial/path-params.md#14",
+        "tutorial/path-params.md#15",
+        "tutorial/path-params-numeric-validations.md#1"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1386,
+      "output_tokens": 16,
+      "cost_usd": 0.00014659999999999999,
+      "status": "checked"
+    },
+    {
+      "question": "How do I split my application into multiple files?",
+      "answer": "FastAPI provides a convenience tool for structuring an application across multiple files; it is the equivalent of Flask's Blueprints [1]. A typical layout puts the code in an `app` package, with an `__init__.py` file in each directory or subdirectory, which allows importing code from one file into another [2]. For example, in `app/main.py` you could write `from app.routers import items` [2]. The main file, `app/main.py`, is where you import and use the `FastAPI` class and ties everything together [3]. The sources do not provide the code for creating the routers modules themselves, so the excerpts do not show how to define the router objects or include them in the main file.",
+      "sources": [
+        "tutorial/bigger-applications.md#1",
+        "tutorial/bigger-applications.md#2",
+        "tutorial/bigger-applications.md#21",
+        "tutorial/dependencies/global-dependencies.md#4"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1741,
+      "output_tokens": 432,
+      "cost_usd": 0.00039010000000000005,
+      "status": "checked"
+    },
+    {
+      "question": "How do I make a query parameter required?",
+      "answer": "To make a query parameter required, declare it without a default value. Only parameters with a default value are optional; if you set the default to `None`, the parameter is just optional [4]. For example:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/items/{item_id}\")\nasync def read_user_item(item_id: str, needy: str):\n    item = {\"item_id\": item_id, \"needy\": needy}\n    return item\n```\n\nHere the query parameter `needy` is required [4]. If it is omitted, the API returns a `missing` error with the message \"Field required\" [4].",
+      "sources": [
+        "tutorial/query-params-str-validations.md#19",
+        "tutorial/query-param-models.md#5",
+        "tutorial/query-param-models.md#3",
+        "tutorial/query-params.md#8"
+      ],
+      "statements": 6,
+      "problems": [
+        {
+          "statement": "Only parameters with a default value are optional;",
+          "kind": "not_in_sources",
+          "explanation": "Source 4 says a declared default makes a parameter not required and that setting the default to None makes it optional, but it never says that only parameters with a default are optional."
+        }
+      ],
+      "input_tokens": 1814,
+      "output_tokens": 453,
+      "cost_usd": 0.0004079,
+      "status": "checked"
+    },
+    {
+      "question": "How do I receive form fields instead of JSON?",
+      "answer": "Use `Form` from FastAPI when you need to receive form fields instead of JSON [1]. You must first install `python-multipart`, for example with `uv add python-multipart` [1]. Declare the parameters with `Form` explicitly, because without it they would be treated as query or JSON body parameters [2]. Note that you can declare multiple `Form` parameters in a path operation, but you can't also declare `Body` fields expecting JSON, since the request body is encoded as `application/x-www-form-urlencoded` [3]. The excerpts do not include a code example showing how to write the `Form` parameter declaration itself.",
+      "sources": [
+        "tutorial/request-forms.md#1",
+        "tutorial/request-forms.md#4",
+        "tutorial/request-forms.md#7",
+        "tutorial/request-form-models.md#5"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1617,
+      "output_tokens": 388,
+      "cost_usd": 0.0003557,
+      "status": "checked"
+    },
+    {
+      "question": "How do I read a cookie from the request?",
+      "answer": "Declare cookies with `Cookie`, using the same common pattern as `Query` and `Path` [4]. The sources do not include a code example showing how to read a cookie value in a path operation, so the exact syntax is not covered here. They do note that the docs UI at `/docs` shows cookie definitions, but JavaScript there does not send cookies, so testing with \"Execute\" will not work [1].",
+      "sources": [
+        "tutorial/cookie-params.md#4",
+        "advanced/response-cookies.md#3",
+        "tutorial/cookie-param-models.md#3",
+        "tutorial/cookie-params.md#5"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1695,
+      "output_tokens": 288,
+      "cost_usd": 0.0003135,
+      "status": "checked"
+    },
+    {
+      "question": "How can I add a WebSocket route?",
+      "answer": "The sources show how to start using WebSockets, but they do not show the full code for adding a WebSocket route. First, add the `websockets` library to your project with `uv add websockets` [2]. In your WebSocket route you can `await` for messages and send messages [1]. The `WebSocket` class is available from `fastapi` as a convenience; it comes directly from Starlette [3]. In WebSocket endpoints you can also use `Depends`, `Security`, `Cookie`, `Header`, `Path`, and `Query` from `fastapi`, and they work the same way as for other FastAPI endpoints [4]. The excerpts do not include the decorator or function code needed to declare the route itself.",
+      "sources": [
+        "advanced/websockets.md#8",
+        "advanced/websockets.md#2",
+        "advanced/websockets.md#7",
+        "advanced/websockets.md#11"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1529,
+      "output_tokens": 339,
+      "cost_usd": 0.0003224,
+      "status": "checked"
+    },
+    {
+      "question": "How do I override a dependency in tests?",
+      "answer": "Set an override in the application's `app.dependency_overrides` attribute, which is a simple `dict`. Use the original dependency function as the key and your replacement function as the value; **FastAPI** will call the override instead of the original [3]. The override can be set for a dependency used anywhere in the application [4]. To reset overrides, set `app.dependency_overrides` to an empty `dict`:\n\n```Python\napp.dependency_overrides = {}\n```\n\n[4] If you only want the override during some tests, set it at the beginning of the test function and reset it at the end [4].",
+      "sources": [
+        "advanced/testing-dependencies.md#1",
+        "advanced/testing-dependencies.md#2",
+        "advanced/testing-dependencies.md#3",
+        "advanced/testing-dependencies.md#6"
+      ],
+      "statements": 7,
+      "problems": [],
+      "input_tokens": 1900,
+      "output_tokens": 16,
+      "cost_usd": 0.000198,
+      "status": "checked"
+    },
+    {
+      "question": "When should I use async def instead of def?",
+      "answer": "Use `async def` for *path operation functions* unless they use code that performs blocking I/O (such as disk reading or writing, or network communications). A `def` function is run in an external threadpool that is then awaited, so it does not block the server. For trivial compute-only functions, the documentation says `async def` is generally better, since plain `def` offers only a tiny performance gain and in **FastAPI** the effect would be quite the opposite [1]. Dependencies and sub-dependencies may also be declared with either `async def` or normal `def`, and the `def` ones are called on an external thread from the threadpool [3]. The sources do not give code examples for this choice.",
+      "sources": [
+        "async.md#29",
+        "async.md#1",
+        "async.md#31",
+        "async.md#28"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1768,
+      "output_tokens": 600,
+      "cost_usd": 0.0004768,
+      "status": "checked"
+    },
+    {
+      "question": "How do I protect an endpoint with OAuth2 and a bearer token?",
+      "answer": "The sources show the starting pieces but not the complete protection code. Use the `OAuth2PasswordBearer` class from **FastAPI**, which implements OAuth2 with the Password flow and a Bearer token, and pass it the `tokenUrl` parameter, the URL the client uses to send the `username` and `password` to get a token [2]. The sources do not show the endpoint dependency code that reads the token and protects a route, so that step is not covered. They do say that after you authorize in the docs UI, calling a protected endpoint such as `/users/me/` returns the user, and the `Authorization` header then carries a value starting with `Bearer ` [3]. The sources also describe creating a secret key, an algorithm variable set to `\"HS256\"`, a token expiration, a Pydantic model for the token response, and a utility function to create the access token, all used to sign JWT tokens [4].",
+      "sources": [
+        "tutorial/security/oauth2-jwt.md#21",
+        "tutorial/security/first-steps.md#9",
+        "tutorial/security/oauth2-jwt.md#20",
+        "tutorial/security/oauth2-jwt.md#15"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 2343,
+      "output_tokens": 622,
+      "cost_usd": 0.0005453,
+      "status": "checked"
+    },
+    {
+      "question": "How do I mark a path operation as deprecated?",
+      "answer": "The sources do not show the code for marking a path operation as deprecated. They only say to read the Tutorial - Path Operation Configurations - Deprecation section to deprecate a *path operation* and show it in the docs UI [1]. They also state that configuration parameters are passed directly to the *path operation decorator*, not to the *path operation function* [2]. The excerpts do not include the specific parameter name or example code for deprecation.",
+      "sources": [
+        "how-to/general.md#7",
+        "tutorial/path-operation-configuration.md#1",
+        "tutorial/path-operation-configuration.md#11",
+        "tutorial/dependencies/dependencies-in-path-operation-decorators.md#3"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1560,
+      "output_tokens": 260,
+      "cost_usd": 0.000286,
+      "status": "checked"
+    },
+    {
+      "question": "How do I deploy my app in a Docker container?",
+      "answer": "The sources show how to build and run a container image, and list deployment options. To build the image, go to the project directory (where your `Dockerfile` is) and run:\n\n```console\n$ docker build -t myimage .\n```\n\nThe `.` at the end tells Docker the directory to use to build the image [3]. Then run a container based on the image:\n\n```console\n$ docker run -d --name mycontainer -p 80:80 myimage\n```\n\n[2]\n\nOnce you have a container image, it can be deployed with Docker Compose on a single server, a Kubernetes cluster, a Docker Swarm Mode cluster, Nomad, or a cloud service that takes your container image [1]. The sources do not explain how to write the `Dockerfile` itself or how to configure a deployment with these tools.",
+      "sources": [
+        "deployment/docker.md#44",
+        "deployment/docker.md#21",
+        "deployment/docker.md#20",
+        "deployment/docker.md#46"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1865,
+      "output_tokens": 503,
+      "cost_usd": 0.000438,
+      "status": "checked"
+    },
+    {
+      "question": "How do I declare a path parameter?",
+      "answer": "A path parameter is declared by putting its name in curly braces in the route path and naming it as a function parameter. The sources show this form, with an optional `Path` for extra metadata such as a title: `@app.get(\"/items/{item_id}\")` with `async def read_items(*, item_id: int = Path(title=\"The ID of the item to get\"), q: str):` [1]. The sources also show a path parameter that matches a full path, declared as `/files/{file_path:path}` with `async def read_file(file_path: str):` [3]. The sources do not show a basic example of a path parameter without `Path` beyond these cases.",
+      "sources": [
+        "tutorial/path-params-numeric-validations.md#6",
+        "advanced/path-operation-advanced-configuration.md#6",
+        "tutorial/path-params.md#21",
+        "tutorial/path-params-numeric-validations.md#4"
+      ],
+      "statements": 4,
+      "problems": [
+        {
+          "statement": "A path parameter is declared by putting its name in curly braces in the route path and naming it as a function parameter.",
+          "kind": "not_in_sources",
+          "explanation": "The sources only show examples like `/items/{item_id}` and `/files/{file_path:path}` with matching function parameters; none states this general rule, and the answer cites no source for it."
+        }
+      ],
+      "input_tokens": 2414,
+      "output_tokens": 759,
+      "cost_usd": 0.0006209,
+      "status": "checked"
+    },
+    {
+      "question": "How do I enable CORS?",
+      "answer": "The sources describe enabling CORS with the `CORSMiddleware`. By default its parameters are restrictive, so you must explicitly enable particular origins, methods, or headers for browsers to use them in a cross-domain context [2]. The sources do not show the code for adding the middleware to an application. They also state that `allow_origins`, `allow_methods` and `allow_headers` cannot be set to `['*']` when `allow_credentials` is `True`; all of them must be explicitly specified in that case [3]. Optional settings include `expose_headers` (default `[]`) and `max_age` (default `600` seconds) [3]. The middleware responds to `OPTIONS` preflight requests that have `Origin` and `Access-Control-Request-Method` headers, returning CORS headers and a `200` or `400` response [4].",
+      "sources": [
+        "advanced/middleware.md#1",
+        "tutorial/cors.md#6",
+        "tutorial/cors.md#8",
+        "tutorial/cors.md#9"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1780,
+      "output_tokens": 503,
+      "cost_usd": 0.0004295,
+      "status": "checked"
+    },
+    {
+      "question": "What is the way to give a query parameter a default so it can be left out?",
+      "answer": "Give the function parameter a default value, and the query parameter becomes optional. The sources show that in the example `skip=0` and `limit=10` are defaults, so a URL without them uses those values [4]. Using `Query` is also an option: `q: str | None = Query(default=None)` makes the parameter optional with a default of `None` [2]. When you use `Annotated`, do not pass `default` to `Query`; set the default as the function parameter's value instead, for example `q: Annotated[str, Query()] = \"rick\"` [1].",
+      "sources": [
+        "tutorial/query-params-str-validations.md#9",
+        "tutorial/query-params-str-validations.md#8",
+        "tutorial/query-param-models.md#3",
+        "tutorial/query-params.md#3"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1987,
+      "output_tokens": 249,
+      "cost_usd": 0.00032320000000000005,
+      "status": "checked"
+    },
+    {
+      "question": "Why do I have to declare /users/me before /users/{user_id}?",
+      "answer": "Path operations are evaluated in order. If `/users/{user_id}` is declared first, it also matches `/users/me`, treating `\"me\"` as the value of `user_id`. So the fixed path `/users/me` must be declared before the parameterized one [1]. Example:\n\n```python\n@app.get(\"/users/me\")\nasync def read_user_me():\n    return {\"user_id\": \"the current user\"}\n\n\n@app.get(\"/users/{user_id}\")\nasync def read_user(user_id: str):\n    return {\"user_id\": user_id}\n```\n\n[1]",
+      "sources": [
+        "tutorial/path-params.md#8",
+        "advanced/security/oauth2-scopes.md#24",
+        "advanced/security/oauth2-scopes.md#12",
+        "advanced/security/oauth2-scopes.md#27"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1960,
+      "output_tokens": 16,
+      "cost_usd": 0.000204,
+      "status": "checked"
+    },
+    {
+      "question": "How do I upload a file?",
+      "answer": "Declare the file parameter using `File`. Uploaded files are sent as form data, so first install `python-multipart` (for example with `uv add python-multipart`) [1]. The sources also mention `bytes` and `UploadFile` as types for declaring uploaded files [3]. The sources do not include a complete code example showing the endpoint definition.",
+      "sources": [
+        "tutorial/request-files.md#1",
+        "tutorial/request-files.md#4",
+        "tutorial/request-files.md#18",
+        "tutorial/request-files.md#13"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1369,
+      "output_tokens": 344,
+      "cost_usd": 0.0003089,
+      "status": "checked"
+    },
+    {
+      "question": "How do I allow requests from a different origin, such as my frontend?",
+      "answer": "Use the `CORSMiddleware` and list the frontend's origin in `allow_origins`. The middleware needs a list of allowed origins, and for a frontend at `http://localhost:8080` that list must include `http://localhost:8080` [3]. Allowed origins are passed as a list, for example `['https://example.org', 'https://www.example.org']`. You can use `['*']` to allow any origin [4]. The sources do not show the code for adding the middleware to an application, so the exact setup call is not covered here.",
+      "sources": [
+        "tutorial/cors.md#10",
+        "tutorial/cors.md#9",
+        "tutorial/cors.md#3",
+        "tutorial/cors.md#7"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 2044,
+      "output_tokens": 373,
+      "cost_usd": 0.00039089999999999996,
+      "status": "checked"
+    },
+    {
+      "question": "What is the syntax for defining a parameter in the URL path?",
+      "answer": "The sources show a path parameter written with curly braces in the path, for example `/files/{file_path}` [1]. They explain that a path parameter can be made to contain a path, but they do not show the full syntax for declaring a path parameter in code, such as its Python type annotation or function signature [1]. The excerpts also say that the path is the part of the URL starting from the first `/`, for example `/items/foo` [2].",
+      "sources": [
+        "tutorial/path-params.md#19",
+        "tutorial/first-steps.md#20",
+        "tutorial/path-params.md#14",
+        "tutorial/body-multiple-params.md#1"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1502,
+      "output_tokens": 356,
+      "cost_usd": 0.00032820000000000006,
+      "status": "checked"
+    },
+    {
+      "question": "How do I apply a dependency to every route in the application?",
+      "answer": "The excerpts show that dependencies can be added to the whole application, similar to how they are added to path operation decorators, and that this makes them apply to each path operation [3][4]. However, the excerpts do not include the code for doing this (the parameter to pass to the `FastAPI` application), so the exact syntax is not covered here.",
+      "sources": [
+        "tutorial/bigger-applications.md#15",
+        "tutorial/bigger-applications.md#13",
+        "tutorial/dependencies/global-dependencies.md#1",
+        "tutorial/dependencies/dependencies-in-path-operation-decorators.md#9"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1654,
+      "output_tokens": 186,
+      "cost_usd": 0.0002584,
+      "status": "checked"
+    },
+    {
+      "question": "How do I create JWT access tokens?",
+      "answer": "The excerpts outline the steps but do not show the code that creates the token. The steps are: generate a random secret key with `openssl rand -hex 32` and copy it into `SECRET_KEY` [3]. Create an `ALGORITHM` variable set to \"HS256\" [3]. Create a variable for the token's expiration [3]. Define a Pydantic model for the token endpoint's response [3]. Create a utility function to generate a new access token [3]. The JWT `sub` key is optional, and it is where you would put the user's identification [4]. The excerpts do not show the body of the token-generating function, so I can't give its code.",
+      "sources": [
+        "tutorial/security/oauth2-jwt.md#3",
+        "tutorial/security/oauth2-jwt.md#21",
+        "tutorial/security/oauth2-jwt.md#15",
+        "tutorial/security/oauth2-jwt.md#18"
+      ],
+      "statements": 8,
+      "problems": [],
+      "input_tokens": 2036,
+      "output_tokens": 550,
+      "cost_usd": 0.00047860000000000003,
+      "status": "checked"
+    },
+    {
+      "question": "What is the way to receive file uploads?",
+      "answer": "Declare the uploaded files as parameters using `File`, `bytes`, or `UploadFile`; the files are sent as form data [1][2]. First install `python-multipart`, which is required to receive uploaded files [1]:\n\n```console\n$ uv add python-multipart\n```\n\nThe sources do not include a code example showing the endpoint declaration itself.",
+      "sources": [
+        "tutorial/request-files.md#1",
+        "tutorial/request-files.md#18",
+        "tutorial/request-files.md#13",
+        "tutorial/request-files.md#4"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1374,
+      "output_tokens": 299,
+      "cost_usd": 0.0002869,
+      "status": "checked"
+    },
+    {
+      "question": "How do I return a file for download?",
+      "answer": "Use `FileResponse` and set it as the `response_class` on the path operation, then return the file path directly from the path operation function. The sources show this example:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import FileResponse\n\nsome_file_path = \"large-video-file.mp4\"\napp = FastAPI()\n\n\n@app.get(\"/\", response_class=FileResponse)\nasync def main():\n    return some_file_path\n```\n\nThe sources state that you can return the file path directly from your path operation function in this case [1]. They do not describe other options for setting the download filename or headers.",
+      "sources": [
+        "advanced/custom-response.md#19",
+        "advanced/custom-response.md#11",
+        "tutorial/request-files.md#18",
+        "advanced/custom-response.md#17"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1573,
+      "output_tokens": 263,
+      "cost_usd": 0.0002888,
+      "status": "checked"
+    },
+    {
+      "question": "How do I read a request header?",
+      "answer": "Declare a parameter with `Header`, the same way you declare `Query`, `Path` or `Cookie` parameters [4]. By default, `Header` converts underscores in the parameter name to hyphens, so `user_agent` reads the `user-agent` header. HTTP headers are case-insensitive, so you can use snake_case in your Python code [3]. The sources do not include a full code example showing how to read a request header.",
+      "sources": [
+        "advanced/response-headers.md#3",
+        "advanced/response-headers.md#2",
+        "tutorial/header-params.md#4",
+        "tutorial/header-params.md#1"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1892,
+      "output_tokens": 16,
+      "cost_usd": 0.00019720000000000002,
+      "status": "checked"
+    },
+    {
+      "question": "How do I receive JSON data sent in the body of a request?",
+      "answer": "The sources explain that a request body is data the client sends to your API, and that you declare it using Pydantic models [4]. They do not show a complete code example for receiving a JSON request body, so the exact declaration syntax is not covered. Note that POST is the most common method for sending a body, while GET bodies are discouraged and not shown in the interactive docs [4].",
+      "sources": [
+        "advanced/custom-response.md#21",
+        "tutorial/stream-json-lines.md#3",
+        "tutorial/request-forms.md#1",
+        "tutorial/body.md#1"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1876,
+      "output_tokens": 533,
+      "cost_usd": 0.00045410000000000003,
+      "status": "checked"
+    },
+    {
+      "question": "How do I set a cookie in the response?",
+      "answer": "You can create a response, set the cookie on it with `set_cookie`, and then return that response. For example, using `JSONResponse`:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n\n@app.post(\"/cookie/\")\ndef create_cookie():\n    content = {\"message\": \"Come to the dark side, we have cookies\"}\n    response = JSONResponse(content=content)\n    response.set_cookie(key=\"fakesession\", value=\"fake-cookie-session-value\")\n    return response\n```\n\nThe docs say to create the response, set cookies on it, and then return it [2]. Because a returned response is sent directly, the data must be of the correct type and must not include data that should have been filtered by a `response_model` [2]. `Response` is also available as `fastapi.Response` [1]. The sources do not describe further `set_cookie` parameters.",
+      "sources": [
+        "advanced/response-cookies.md#3",
+        "advanced/response-cookies.md#2",
+        "tutorial/cookie-params.md#5",
+        "tutorial/cookie-params.md#4"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1981,
+      "output_tokens": 430,
+      "cost_usd": 0.0004131,
+      "status": "checked"
+    },
+    {
+      "question": "How do I serve static files?",
+      "answer": "Use `StaticFiles`: import it and \"mount\" a `StaticFiles()` instance at a path [3]. The sources show this example:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.staticfiles import StaticFiles\n\napp = FastAPI()\n\napp.mount(\"/static\", StaticFiles(directory=\"static\"), name=\"static\")\n```\n\n[3] You can also use `from starlette.staticfiles import StaticFiles`, since FastAPI provides the same class from Starlette [3]. If you need to host a frontend, the sources recommend `app.frontend()` instead, which uses `StaticFiles` underneath and also handles client-side routing [1]. The sources do not explain how `app.frontend()` is used.",
+      "sources": [
+        "tutorial/static-files.md#1",
+        "how-to/custom-docs-ui-assets.md#13",
+        "tutorial/static-files.md#2",
+        "how-to/custom-docs-ui-assets.md#16"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1898,
+      "output_tokens": 345,
+      "cost_usd": 0.0003623,
+      "status": "checked"
+    },
+    {
+      "question": "How do I verify a JWT token and get the current user?",
+      "answer": "The sources show a `get_current_user` function that receives the token, decodes it, verifies it, and returns the current user. Invalid tokens lead to an HTTP error right away [1]. The code decodes the token with `jwt.decode`, reads the `sub` claim, and raises the credentials exception if the token is invalid or `sub` is missing [4]:\n\n```python\nasync def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):\n    credentials_exception = HTTPException(\n        status_code=status.HTTP_401_UNAUTHORIZED,\n        detail=\"Could not validate credentials\",\n        headers={\"WWW-Authenticate\": \"Bearer\"},\n    )\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        username = payload.get(\"sub\")\n        if username is None:\n            raise credentials_exception\n        token_data = TokenData(username=username)\n    except InvalidTokenError:\n        raise credentials_exception\n```\n\nThe excerpt is cut off before the user is looked up and returned, so the sources do not show that final step. The sources also do not show the full function body after the `except` block.",
+      "sources": [
+        "tutorial/security/oauth2-jwt.md#16",
+        "tutorial/security/oauth2-jwt.md#19",
+        "tutorial/security/oauth2-jwt.md#2",
+        "tutorial/security/oauth2-jwt.md#11"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 2527,
+      "output_tokens": 605,
+      "cost_usd": 0.0005552,
+      "status": "checked"
+    },
+    {
+      "question": "How can I replace a dependency with a fake one during testing?",
+      "answer": "You can override the dependency with `app.dependency_overrides`, which is a simple `dict`. Use the original dependency function as the key and your replacement function as the value, and **FastAPI** will call the override instead of the original [3]. The override can be set for a dependency used anywhere in the application [4]. To reset the overrides, set `app.dependency_overrides` to an empty `dict`: `app.dependency_overrides = {}` [4]. To override only in some tests, set the override at the start of the test function and reset it at the end [4].\n\nThe excerpts show the mechanism but do not include a complete code example of defining the fake dependency itself.",
+      "sources": [
+        "advanced/testing-dependencies.md#1",
+        "advanced/testing-dependencies.md#2",
+        "advanced/testing-dependencies.md#3",
+        "advanced/testing-dependencies.md#6"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1929,
+      "output_tokens": 374,
+      "cost_usd": 0.00037989999999999996,
+      "status": "checked"
+    },
+    {
+      "question": "How do I add a custom header to the response?",
+      "answer": "You can add headers when you return a `Response` directly. Create the response and pass the headers as an additional parameter, as in this example:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n\n@app.get(\"/headers/\")\ndef get_headers():\n    content = {\"message\": \"Hello World\"}\n    headers = {\"X-Cat-Dog\": \"alone in the world\", \"Content-Language\": \"en-US\"}\n    return JSONResponse(content=content, headers=headers)\n```\n\nThe `Response` class is also available as `fastapi.Response` for setting headers and cookies [2]. Custom proprietary headers can be added using the `X-` prefix [1]. If a browser client must be able to see a custom header, add it to your CORS configuration using the `expose_headers` parameter [1].",
+      "sources": [
+        "advanced/response-headers.md#3",
+        "advanced/response-headers.md#2",
+        "advanced/custom-response.md#21",
+        "advanced/custom-response.md#9"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1981,
+      "output_tokens": 335,
+      "cost_usd": 0.0003656,
+      "status": "checked"
+    },
+    {
+      "question": "How can I make a query parameter not required?",
+      "answer": "Give the parameter a default value. Source 4 says that when you declare a default value for non-path parameters such as query parameters, the parameter is not required. If you want to make it optional without a specific value, set the default to `None`. [4]",
+      "sources": [
+        "tutorial/query-param-models.md#5",
+        "tutorial/query-params-str-validations.md#19",
+        "tutorial/query-params-str-validations.md#2",
+        "tutorial/query-params.md#8"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1722,
+      "output_tokens": 16,
+      "cost_usd": 0.00018020000000000002,
+      "status": "checked"
+    },
+    {
+      "question": "How do I group path operations with tags in the docs?",
+      "answer": "Add a `tags` parameter to your path operations or `APIRouter`s to group them in the docs UI [2][3]. You can also define metadata for each tag with the `openapi_tags` parameter, which takes a list containing one dictionary per tag. Each dictionary requires a `name` that matches the tag name used in `tags`, and can optionally include a `description` (which can use Markdown) and `externalDocs` [1]. The sources do not include a code example showing the `tags` parameter itself, so the exact syntax for applying tags to a path operation is not shown here.",
+      "sources": [
+        "tutorial/metadata.md#8",
+        "how-to/general.md#4",
+        "tutorial/bigger-applications.md#19",
+        "tutorial/path-operation-configuration.md#6"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1787,
+      "output_tokens": 373,
+      "cost_usd": 0.00036520000000000004,
+      "status": "checked"
+    },
+    {
+      "question": "How do I create a dependency that cleans up after the response?",
+      "answer": "Use a dependency with `yield` and set its `scope` to `\"request\"`. With this scope, the dependency starts before the *path operation function* and ends **after** the response is sent back to the client, so code after `yield` runs after the response [4]. If `scope` is not specified and the dependency has `yield`, it defaults to `\"request\"` [4]. The excerpts do not include a code example of a `yield` dependency, so the exact function shape is not shown here.",
+      "sources": [
+        "tutorial/dependencies/sub-dependencies.md#7",
+        "tutorial/dependencies/sub-dependencies.md#8",
+        "tutorial/dependencies/index.md#3",
+        "tutorial/dependencies/dependencies-with-yield.md#18"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1885,
+      "output_tokens": 379,
+      "cost_usd": 0.000378,
+      "status": "checked"
+    },
+    {
+      "question": "How do I protect an endpoint with HTTP Basic authentication?",
+      "answer": "The excerpts explain the HTTP Basic Auth mechanism but do not show how to implement it in code. The application expects a header containing a username and password, and if it does not receive it, it returns an HTTP 401 \"Unauthorized\" error with a `WWW-Authenticate` header set to `Basic`, optionally with a `realm` parameter [1]. The browser then shows its integrated prompt for username and password and sends them in the header automatically [1]. The sources do not include the FastAPI code or class needed to set this up, so that implementation detail is not covered.",
+      "sources": [
+        "advanced/security/http-basic-auth.md#1",
+        "advanced/strict-content-type.md#5",
+        "tutorial/security/first-steps.md#1",
+        "tutorial/security/simple-oauth2.md#19"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1933,
+      "output_tokens": 351,
+      "cost_usd": 0.0003688,
+      "status": "checked"
+    },
+    {
+      "question": "How do I mark a query parameter as deprecated?",
+      "answer": "Pass the parameter `deprecated=True` to `Query`. The docs will then show the parameter as deprecated (obsolete, recommended not to use it) [2]. Example:\n\n```python\nq: Annotated[\n    str | None,\n    Query(\n        alias=\"item-query\",\n        title=\"Query string\",\n        description=\"Query string for the items to search in the database that have a good match\",\n        min_length=3,\n        max_length=50,\n        pattern=\"^fixedquery$\",\n        deprecated=True,\n    ),\n] = None,\n```\n\nThe excerpts do not show exactly how the deprecated marking appears beyond the docs UI showing it as deprecated [2].",
+      "sources": [
+        "tutorial/query-param-models.md#3",
+        "tutorial/query-params-str-validations.md#25",
+        "tutorial/query-param-models.md#5",
+        "tutorial/header-params.md#1"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1773,
+      "output_tokens": 273,
+      "cost_usd": 0.00031380000000000004,
+      "status": "checked"
+    },
+    {
+      "question": "How can I send a file back to the user as a download?",
+      "answer": "The sources show a way to return a file from a path operation using `FileResponse`. You can set `response_class=FileResponse` on the route and return the file path directly from the path operation function:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import FileResponse\n\nsome_file_path = \"large-video-file.mp4\"\napp = FastAPI()\n\n\n@app.get(\"/\", response_class=FileResponse)\nasync def main():\n    return some_file_path\n```\n\nThe sources do not explain how to set a download filename or a Content-Disposition header, so they do not confirm that this response is sent as a downloadable attachment [4].",
+      "sources": [
+        "tutorial/request-files.md#18",
+        "tutorial/request-files.md#1",
+        "tutorial/request-files.md#4",
+        "advanced/custom-response.md#19"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1569,
+      "output_tokens": 331,
+      "cost_usd": 0.0003224,
+      "status": "checked"
+    },
+    {
+      "question": "How do I build a container image for my app?",
+      "answer": "Go to the project directory, the one that contains your `Dockerfile` and your `app` directory, and build the image with the command below. The trailing `.` tells Docker which directory to use to build the image [3].\n\n```console\n$ docker build -t myimage .\n```\n\nThe sources show only this build command. They do not show the contents of the `Dockerfile`, so the sources do not say how to write it [3].",
+      "sources": [
+        "deployment/docker.md#21",
+        "deployment/docker.md#8",
+        "deployment/docker.md#20",
+        "deployment/docker.md#44"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1673,
+      "output_tokens": 16,
+      "cost_usd": 0.0001753,
+      "status": "checked"
+    },
+    {
+      "question": "How do I set the status code of a response?",
+      "answer": "The sources show that you can set a default status code, and that for cases where you need a different one you can use a `Response` parameter: FastAPI uses that temporary response to extract the status code (along with cookies and headers) and puts them in the final response [4]. You can also declare the `Response` parameter in dependencies and set the status code there, but the last one to be set wins [4]. The excerpts do not include the code for setting the status code on the `Response` object, and they say the Advanced User Guide covers returning a different status code than the default [2].",
+      "sources": [
+        "advanced/response-change-status-code.md#1",
+        "tutorial/response-status-code.md#8",
+        "tutorial/response-status-code.md#3",
+        "advanced/response-change-status-code.md#4"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1484,
+      "output_tokens": 529,
+      "cost_usd": 0.00041289999999999995,
+      "status": "checked"
+    },
+    {
+      "question": "How do I send server-sent events?",
+      "answer": "FastAPI supports streaming data to the client with Server-Sent Events (SSE), which use the `text/event-stream` format and are natively supported by browsers through the `EventSource` API [3]. SSE is a standard for streaming data from the server to the client over HTTP, where each event is a small text block with fields such as `data`, `event`, `id`, and `retry`, separated by blank lines [4]. The `data` field is always encoded as JSON, and you can pass any value that can be serialized as JSON, including Pydantic models [2]. The excerpts do not include the code needed to create an SSE endpoint, so they do not show the exact steps to send events.",
+      "sources": [
+        "tutorial/stream-json-lines.md#11",
+        "tutorial/server-sent-events.md#8",
+        "tutorial/server-sent-events.md#1",
+        "tutorial/server-sent-events.md#2"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1712,
+      "output_tokens": 16,
+      "cost_usd": 0.00017920000000000002,
+      "status": "checked"
+    },
+    {
+      "question": "How can I organise a large application across several files?",
+      "answer": "FastAPI provides a convenience tool for structuring an application across multiple files, which is the equivalent of Flask's Blueprints [1]. The sources show an example layout: an `app` package containing `main.py`, `dependencies.py`, and a `routers` subpackage with `items.py` and `users.py`, plus an `internal` subpackage with `admin.py` [2][3]. Each directory needs an `__init__.py` file, which allows importing code from one file into another, for example `from app.routers import items` in `app/main.py` [2]. The main file is where you import and use the `FastAPI` class and ties everything together, while most logic lives in its own specific modules [4]. The sources do not show the code for creating routers or including them in the main application.",
+      "sources": [
+        "tutorial/bigger-applications.md#1",
+        "tutorial/bigger-applications.md#2",
+        "tutorial/bigger-applications.md#4",
+        "tutorial/bigger-applications.md#21"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 2011,
+      "output_tokens": 404,
+      "cost_usd": 0.00040310000000000004,
+      "status": "checked"
+    },
+    {
+      "question": "How do I declare a request body with a nested model?",
+      "answer": "With FastAPI you can define nested models using Pydantic. Each attribute of a Pydantic model has a type, and that type can itself be another Pydantic model, so you can declare deeply nested JSON objects with specific attribute names, types and validations [3]. Declaring the submodel as a type gives you editor support, data conversion, data validation and automatic documentation [4]. The sources describe the concept but do not show the code for declaring the nested model in the request body, so the exact syntax is not covered here.",
+      "sources": [
+        "alternatives.md#18",
+        "tutorial/body-nested-models.md#1",
+        "tutorial/body-nested-models.md#6",
+        "tutorial/body-nested-models.md#9"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1550,
+      "output_tokens": 16,
+      "cost_usd": 0.000163,
+      "status": "checked"
+    },
+    {
+      "question": "How can I get the value of a cookie sent by the client?",
+      "answer": "Declare the cookie parameter with `Cookie`. For a single cookie, use `Cookie` in the parameter declaration, as with `Query` and `Path` [3]. Alternatively, you can group cookies in a Pydantic model and declare the parameter as `Cookie`; FastAPI extracts the data for each field from the cookies received in the request [1]. The example shows this pattern:\n\n```python\nclass Cookies(BaseModel):\n    session_id: str\n    fatebook_tracker: str | None = None\n    googall_tracker: str | None = None\n\n\n@app.get(\"/items/\")\nasync def read_items(cookies: Annotated[Cookies, Cookie()]):\n    return cookies\n```\n\nThe sources do not show a single-value example with `Cookie` in code, so the exact form for one cookie is not shown here. Note that the docs UI at `/docs` does not send cookies when you click \"Execute\" [2][4].",
+      "sources": [
+        "tutorial/cookie-param-models.md#2",
+        "tutorial/cookie-params.md#4",
+        "tutorial/cookie-params.md#5",
+        "tutorial/cookie-param-models.md#3"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1940,
+      "output_tokens": 527,
+      "cost_usd": 0.0004575,
+      "status": "checked"
+    },
+    {
+      "question": "How do I run code when the application starts up?",
+      "answer": "Code that should run before the application starts up can be defined with a `lifespan` function. It runs once, before the application starts receiving requests, and the code after the `yield` runs at shutdown [1][3]. In the `lifespan` example, the code before `yield` runs during startup, so the expensive setup, such as loading a model, goes there [3].\n\nThe `lifespan` parameter of the `FastAPI` app is the recommended approach. If you provide it, `startup` and `shutdown` event handlers are no longer called, so you cannot use both [2]. The excerpts describe the older `startup` event handlers as functions that run before the application starts up, but they do not show their code [2]. The excerpts do not show the code for the `lifespan` setup itself, such as how to pass the function to the app.",
+      "sources": [
+        "advanced/events.md#1",
+        "advanced/events.md#9",
+        "advanced/events.md#4",
+        "deployment/concepts.md#10"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 2159,
+      "output_tokens": 791,
+      "cost_usd": 0.0006114,
+      "status": "checked"
+    },
+    {
+      "question": "How do I add a custom exception handler?",
+      "answer": "Register a handler with the `@app.exception_handler()` decorator, passing the exception class it should handle. The sources show this pattern for Starlette's `HTTPException` and for `RequestValidationError`, where the handler prints a message and then returns the default handler's response:\n\n```python\n@app.exception_handler(StarletteHTTPException)\nasync def custom_http_exception_handler(request, exc):\n    print(f\"OMG! An HTTP error!: {repr(exc)}\")\n    return await http_exception_handler(request, exc)\n```\n\nThe sources also say that when you register a handler for HTTP errors, you should register it for Starlette's `HTTPException` so it catches errors raised by Starlette internals too [4]. The default handlers can be imported from `fastapi.exception_handlers` and reused [1][2]. The excerpts do not show the full definition of a custom exception class or a handler for it.",
+      "sources": [
+        "tutorial/handling-errors.md#19",
+        "tutorial/handling-errors.md#21",
+        "tutorial/handling-errors.md#20",
+        "tutorial/handling-errors.md#18"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 2249,
+      "output_tokens": 506,
+      "cost_usd": 0.00047789999999999996,
+      "status": "checked"
+    },
+    {
+      "question": "How do I add a middleware?",
+      "answer": "Use `app.add_middleware()` on your `FastAPI` app. It takes a middleware class as the first argument, followed by any additional arguments to pass to the middleware. Example:\n\n```python\nfrom fastapi import FastAPI\nfrom unicorn import UnicornMiddleware\n\napp = FastAPI()\n\napp.add_middleware(UnicornMiddleware, some_config=\"rainbow\")\n```\n\n[4] The sources also mention that custom middleware is covered in the main tutorial, but they do not show how to write or register it there [2]. The sources do not explain other ways to add middleware. Note that the `UnicornMiddleware` import is only an example in the source.",
+      "sources": [
+        "advanced/middleware.md#4",
+        "advanced/middleware.md#1",
+        "tutorial/middleware.md#6",
+        "advanced/middleware.md#3"
+      ],
+      "statements": 4,
+      "problems": [
+        {
+          "statement": "Note that the `UnicornMiddleware` import is only an example in the source.",
+          "kind": "not_in_sources",
+          "explanation": "Source 4 shows the UnicornMiddleware import in a code example but never says it is only an example."
+        }
+      ],
+      "input_tokens": 1648,
+      "output_tokens": 784,
+      "cost_usd": 0.0005568,
+      "status": "checked"
+    },
+    {
+      "question": "How do I return an HTML response?",
+      "answer": "You can return an `HTMLResponse` directly from your path operation by creating it with the HTML content and returning it, as in this example [3]:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import HTMLResponse\n\napp = FastAPI()\n\n\n@app.get(\"/items/\")\nasync def read_items():\n    html_content = \"\"\"\n    <html>\n        <head>\n            <title>Some HTML in here</title>\n        </head>\n        <body>\n            <h1>Look ma! HTML!</h1>\n        </body>\n    </html>\n    \"\"\"\n    return HTMLResponse(content=html_content, status_code=200)\n```\n\nThe `HTMLResponse` takes some text or bytes and returns an HTML response [1]. You can also set `response_class=HTMLResponse` on the path operation and return a `Response` from a helper function, which overrides the default FastAPI behavior [4]. Note that a `Response` returned directly is not documented in OpenAPI and does not appear in the automatic interactive docs [3].",
+      "sources": [
+        "advanced/custom-response.md#11",
+        "advanced/custom-response.md#21",
+        "advanced/custom-response.md#5",
+        "advanced/custom-response.md#7"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 2163,
+      "output_tokens": 426,
+      "cost_usd": 0.0004293,
+      "status": "checked"
+    },
+    {
+      "question": "How do I accept HTML form data rather than JSON?",
+      "answer": "Use `Form` instead of the default JSON handling. When you need to receive form fields instead of JSON, you can use `Form` [1]. You must first install `python-multipart`, for example with `uv add python-multipart` [1]. You need to use `Form` explicitly for form bodies, because without it the parameters would be interpreted as query parameters or body (JSON) parameters [2]. FastAPI reads the form data from the right place instead of JSON [4]. The sources excerpts do not include a complete code example showing how to declare a `Form` parameter in an endpoint.",
+      "sources": [
+        "tutorial/request-forms.md#1",
+        "tutorial/request-forms.md#4",
+        "tutorial/request-form-models.md#5",
+        "tutorial/request-forms.md#6"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1741,
+      "output_tokens": 461,
+      "cost_usd": 0.0004046,
+      "status": "checked"
+    },
+    {
+      "question": "How can I run my FastAPI application in Docker?",
+      "answer": "The excerpts show how to start the container once an image exists: run a container based on your image with `docker run -d --name mycontainer -p 80:80 myimage` [2]. They also say the FastAPI Docker guide shows how to build a Docker image for FastAPI from scratch, based on the official Python image [4]. The excerpts do not include the Dockerfile contents or the build command, so the image-building steps are not covered.",
+      "sources": [
+        "deployment/manually.md#2",
+        "deployment/docker.md#21",
+        "deployment/docker.md#39",
+        "deployment/docker.md#8"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1492,
+      "output_tokens": 213,
+      "cost_usd": 0.00025570000000000004,
+      "status": "checked"
+    },
+    {
+      "question": "How do I add a description to the tags shown in the docs?",
+      "answer": "Use the `openapi_tags` parameter, which takes a list containing one dictionary per tag. Each dictionary has a required `name` that matches the tag name used in your path operations and `APIRouter`s, and an optional `description` string that can contain Markdown and is shown in the docs UI [3]. Markdown in descriptions is rendered, for example **login** appears in bold and _fancy_ in italics [1]. The sources do not include a complete code example showing where to pass `openapi_tags` in the application.",
+      "sources": [
+        "tutorial/metadata.md#10",
+        "tutorial/metadata.md#12",
+        "tutorial/metadata.md#8",
+        "tutorial/path-operation-configuration.md#6"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1711,
+      "output_tokens": 16,
+      "cost_usd": 0.00017910000000000002,
+      "status": "checked"
+    },
+    {
+      "question": "How do I hide a password field in the response?",
+      "answer": "Don't return the input model as the response. Declare a separate output model that leaves out the password, and set it as `response_model` on the path operation. FastAPI then filters out any data not declared in the output model [2]:\n\n```python\nclass UserOut(BaseModel):\n    username: str\n    email: EmailStr\n    full_name: str | None = None\n\n\n@app.post(\"/user/\", response_model=UserOut)\nasync def create_user(user: UserIn) -> Any:\n    return user\n```\n\nThe sources warn that returning the same model used for input would send the password back in the response, which should be avoided in production [1].",
+      "sources": [
+        "tutorial/response-model.md#8",
+        "tutorial/response-model.md#11",
+        "tutorial/security/first-steps.md#8",
+        "tutorial/security/first-steps.md#15"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1879,
+      "output_tokens": 16,
+      "cost_usd": 0.00019590000000000002,
+      "status": "checked"
+    },
+    {
+      "question": "How can I receive two different Pydantic models in one request body?",
+      "answer": "You can declare multiple body parameters, each typed with a different Pydantic model. For example, declare `item` and `user` as parameters of a path operation function, and FastAPI will treat them as separate body parameters [4]:\n\n```python\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item, user: User):\n    results = {\"item_id\": item_id, \"item\": item, \"user\": user}\n    return results\n```\n\nWith this, the JSON body is expected to contain the attributes of both models, keyed by parameter name. The excerpt shows the single-model body format and says FastAPI recognizes multiple body parameters, but it does not show the exact JSON structure for the combined body [4].",
+      "sources": [
+        "tutorial/request-form-models.md#2",
+        "tutorial/body-nested-models.md#6",
+        "how-to/custom-request-and-route.md#8",
+        "tutorial/body-multiple-params.md#3"
+      ],
+      "statements": 5,
+      "problems": [
+        {
+          "statement": "With this, the JSON body is expected to contain the attributes of both models, keyed by parameter name.",
+          "kind": "not_in_sources",
+          "explanation": "Source 4 shows only the single-Item JSON body and says FastAPI notices multiple body parameters; it does not say the body is keyed by parameter name."
+        }
+      ],
+      "input_tokens": 2268,
+      "output_tokens": 658,
+      "cost_usd": 0.0005558,
+      "status": "checked"
+    },
+    {
+      "question": "How can I change the HTTP status code that an endpoint returns?",
+      "answer": "The sources say you can return a `Response` directly, such as a `JSONResponse`, and set the status code on it, which lets you return a status code other than the default [1]. They also state that a default response status code can be set, and that you need a different code in some cases [2]. The sources do not include the code example for setting the status code, so the exact parameters and syntax are not covered here.",
+      "sources": [
+        "advanced/additional-status-codes.md#2",
+        "advanced/response-change-status-code.md#1",
+        "tutorial/response-status-code.md#3",
+        "tutorial/response-status-code.md#5"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1502,
+      "output_tokens": 222,
+      "cost_usd": 0.00026120000000000006,
+      "status": "checked"
+    },
+    {
+      "question": "How can I keep the password out of the data my endpoint returns?",
+      "answer": "Declare a separate output model that does not include the password, and pass it as `response_model` on the path operation. FastAPI then filters out any data not declared in the output model (using Pydantic). Example:\n\n```python\nclass UserOut(BaseModel):\n    username: str\n    email: EmailStr\n    full_name: str | None = None\n\n\n@app.post(\"/user/\", response_model=UserOut)\nasync def create_user(user: UserIn) -> Any:\n    return user\n```\n\nThe sources state that FastAPI filters out the data not declared in the output model [2]. Returning the input model directly would send the password back to the client, so it should be avoided [1]. For databases, the sources suggest receiving the password in a create model but not returning it in the API, and hashing it before storing it [3].",
+      "sources": [
+        "tutorial/response-model.md#8",
+        "tutorial/response-model.md#11",
+        "tutorial/sql-databases.md#22",
+        "tutorial/security/simple-oauth2.md#12"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 2340,
+      "output_tokens": 575,
+      "cost_usd": 0.0005215,
+      "status": "checked"
+    },
+    {
+      "question": "How can I execute some code at application startup?",
+      "answer": "You can declare a function with the `\"startup\"` event using `@app.on_event`. The function runs before the application starts receiving requests:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\nitems = {}\n\n\n@app.on_event(\"startup\")\nasync def startup_event():\n    items[\"foo\"] = {\"name\": \"Fighters\"}\n    items[\"bar\"] = {\"name\": \"Tenders\"}\n```\n\nYou can add more than one event handler function, and the application won't start receiving requests until all `startup` handlers have completed [3]. Note that this is the alternative, deprecated way of defining events [3]. The sources do not describe the newer lifespan approach.",
+      "sources": [
+        "deployment/manually.md#7",
+        "tutorial/first-steps.md#3",
+        "advanced/events.md#10",
+        "index.md#13"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 2035,
+      "output_tokens": 395,
+      "cost_usd": 0.000401,
+      "status": "checked"
+    },
+    {
+      "question": "How do I change the URL of the interactive docs?",
+      "answer": "The sources say that the URLs for the automatically generated docs user interfaces are changed by reading the docs for Tutorial - Metadata and Docs URLs [1]. They also state that the automatic docs use the default CDN by default, and that to disable them you set their URLs to `None` when creating your `FastAPI` app [4]. The excerpts do not show the parameter names or code for setting a custom docs URL, so I cannot give the exact code for changing it.",
+      "sources": [
+        "how-to/general.md#11",
+        "tutorial/metadata.md#6",
+        "how-to/custom-docs-ui-assets.md#19",
+        "how-to/custom-docs-ui-assets.md#3"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1487,
+      "output_tokens": 335,
+      "cost_usd": 0.00031620000000000004,
+      "status": "checked"
+    },
+    {
+      "question": "How do I generate a JWT token for authentication?",
+      "answer": "The sources explain the first steps for JWT token generation but do not show the complete token-creation code. First, install PyJWT with `uv add pyjwt` [2]. Then generate a secret key with `openssl rand -hex 32` and copy the output into a `SECRET_KEY` variable [1]. Set an `ALGORITHM` variable to `\"HS256\"` [1]. Finally, create a utility function to generate a new access token [1]. The excerpts do not include the code for that function, the token expiration setting, or how to encode the token, so those details are not covered.",
+      "sources": [
+        "tutorial/security/oauth2-jwt.md#15",
+        "tutorial/security/oauth2-jwt.md#4",
+        "tutorial/security/oauth2-jwt.md#3",
+        "tutorial/security/oauth2-jwt.md#1"
+      ],
+      "statements": 8,
+      "problems": [],
+      "input_tokens": 1824,
+      "output_tokens": 16,
+      "cost_usd": 0.0001904,
+      "status": "checked"
+    },
+    {
+      "question": "How do I use a SQL database with FastAPI?",
+      "answer": "FastAPI does not require a SQL database, and you can use any database you want [1]. The documentation shows an example using SQLModel, which is built on top of SQLAlchemy and Pydantic and was made by the same author as FastAPI to suit FastAPI applications that use SQL databases [1]. Because SQLModel is based on SQLAlchemy, you can use any database SQLAlchemy supports, such as PostgreSQL, MySQL, SQLite, Oracle, and Microsoft SQL Server [1]. The excerpts do not include the code for creating the models or connecting to the database; they only show how to run the app with `uv run fastapi dev` [4].",
+      "sources": [
+        "tutorial/sql-databases.md#1",
+        "tutorial/index.md#5",
+        "tutorial/index.md#1",
+        "tutorial/sql-databases.md#15"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1923,
+      "output_tokens": 388,
+      "cost_usd": 0.0003863,
+      "status": "checked"
+    },
+    {
+      "question": "How do I declare a query parameter?",
+      "answer": "The sources say that a query parameter is declared with `Query`, and that for a list-type query parameter you must explicitly use `Query`; otherwise FastAPI would interpret it as a request body [1]. They do not show the actual declaration code, such as the parameter syntax or an example, so the exact form cannot be given from these excerpts.",
+      "sources": [
+        "tutorial/query-params-str-validations.md#19",
+        "tutorial/query-param-models.md#3",
+        "tutorial/header-params.md#1",
+        "tutorial/cookie-params.md#1"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1329,
+      "output_tokens": 407,
+      "cost_usd": 0.0003364,
+      "status": "checked"
+    },
+    {
+      "question": "Should my path operation function be async def or a normal def?",
+      "answer": "It depends on the code the function calls. If you use a third-party library that you call with `await`, declare the function with `async def`:\n\n```Python\n@app.get(\"/\")\nasync def read_results():\n    results = await some_library()\n    return results\n```\n\n[4]\n\nIf the library does not support `await`, for example most database libraries, declare the function with plain `def`:\n\n```Python\n@app.get(\"/\")\ndef results():\n    results = some_library()\n    return results\n```\n\n[4]\n\nA normal `def` function is run in an external threadpool, so it does not block the server [3]. The sources also say that trivial compute-only functions should use `async def` unless they perform blocking I/O [3]. Mixing `async def` and `def` is allowed, since **FastAPI** knows what to do [2].",
+      "sources": [
+        "async.md#1",
+        "tutorial/dependencies/index.md#11",
+        "async.md#29",
+        "async.md#2"
+      ],
+      "statements": 7,
+      "problems": [],
+      "input_tokens": 2040,
+      "output_tokens": 579,
+      "cost_usd": 0.0004935,
+      "status": "checked"
+    },
+    {
+      "question": "How do I write tests for my application?",
+      "answer": "The excerpts only partly cover this. They say the testing docs include an extended example that shows how to test different parts of an application [1]. They also note that if a test uses a Pydantic model and you want to send its data to the application, you can use `jsonable_encoder` [4]. They do not show the actual test code, the test client setup, or how to run tests. For database testing, they point to the SQLModel docs and its mini tutorial, which has a section on testing SQL databases [3].",
+      "sources": [
+        "tutorial/testing.md#7",
+        "features.md#12",
+        "how-to/testing-database.md#1",
+        "tutorial/testing.md#15"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1426,
+      "output_tokens": 323,
+      "cost_usd": 0.0003041,
+      "status": "checked"
+    },
+    {
+      "question": "Why does the order of /users/me and /users/{user_id} matter?",
+      "answer": "Path operations are evaluated in order, so `/users/me` must be declared before `/users/{user_id}`. Otherwise the `/users/{user_id}` path would also match `/users/me`, treating `\"me\"` as the value of `user_id` [1].\n\n```python\n@app.get(\"/users/me\")\nasync def read_user_me():\n    return {\"user_id\": \"the current user\"}\n\n@app.get(\"/users/{user_id}\")\nasync def read_user(user_id: str):\n    return {\"user_id\": user_id}\n```",
+      "sources": [
+        "tutorial/path-params.md#8",
+        "tutorial/metadata.md#13",
+        "tutorial/path-params.md#9",
+        "advanced/security/oauth2-scopes.md#12"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1809,
+      "output_tokens": 126,
+      "cost_usd": 0.0002439,
+      "status": "checked"
+    },
+    {
+      "question": "How do I receive form fields and files in the same request?",
+      "answer": "Use `File` and `Form` together to declare files and form fields in the same request [2][3]. Before you can receive uploaded files or form data, you must first install `python-multipart`, for example with `uv add python-multipart` [2]. The excerpts do not include a code example showing the parameter declarations themselves.",
+      "sources": [
+        "tutorial/request-files.md#13",
+        "tutorial/request-forms-and-files.md#1",
+        "tutorial/request-forms-and-files.md#4",
+        "tutorial/request-files.md#18"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1327,
+      "output_tokens": 177,
+      "cost_usd": 0.0002212,
+      "status": "checked"
+    },
+    {
+      "question": "How do I return an XML response?",
+      "answer": "Put the XML content in a string and return it inside a `Response` with `media_type=\"application/xml\"`:\n\n```python\nfrom fastapi import FastAPI, Response\n\napp = FastAPI()\n\n\n@app.get(\"/legacy/\")\ndef get_legacy_data():\n    data = \"\"\"<?xml version=\"1.0\"?>\n    <shampoo>\n    <Header>\n        Apply shampoo here.\n    </Header>\n    <Body>\n        You'll have to use soap here.\n    </Body>\n    </shampoo>\n    \"\"\"\n    return Response(content=data, media_type=\"application/xml\")\n```\n\nThe sources show this approach [1]. Returning a `Response` directly from a path operation means it won't be documented in OpenAPI or shown in the interactive docs, but the actual `Content-Type` and status code come from the `Response` object you returned [3].",
+      "sources": [
+        "advanced/response-directly.md#5",
+        "advanced/custom-response.md#11",
+        "advanced/custom-response.md#5",
+        "advanced/custom-response.md#9"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 2145,
+      "output_tokens": 327,
+      "cost_usd": 0.000378,
+      "status": "checked"
+    },
+    {
+      "question": "How can I secure a route using OAuth2 with a bearer token?",
+      "answer": "The sources show the setup in part. In FastAPI you use the `OAuth2PasswordBearer` class, which takes a `tokenUrl` parameter; this is the URL the client uses to send the `username` and `password` to get a token [4]. The token endpoint must return a JSON object with a `token_type` of \"bearer\" and an `access_token` string [1]. The sources do not include code showing how to attach `OAuth2PasswordBearer` to a route as a dependency, nor how to validate the incoming token. They also say the next chapter covers a secure implementation with password hashing and JWT tokens [1][2], but the excerpts do not show that code.",
+      "sources": [
+        "tutorial/security/simple-oauth2.md#16",
+        "tutorial/security/oauth2-jwt.md#1",
+        "tutorial/security/simple-oauth2.md#1",
+        "tutorial/security/first-steps.md#9"
+      ],
+      "statements": 7,
+      "problems": [],
+      "input_tokens": 1894,
+      "output_tokens": 16,
+      "cost_usd": 0.0001974,
+      "status": "checked"
+    },
+    {
+      "question": "How can I register my own exception handler?",
+      "answer": "You register a custom exception handler with the `@app.exception_handler()` decorator, passing the exception class it should handle. For example, to handle Starlette's `HTTPException`, define an async function that takes `request` and `exc`, and decorate it:\n\n```python\n@app.exception_handler(StarletteHTTPException)\nasync def custom_http_exception_handler(request, exc):\n    print(f\"OMG! An HTTP error!: {repr(exc)}\")\n    return await http_exception_handler(request, exc)\n```\n\nThe sources show this pattern with a handler that prints the error and then returns the default handler's response [3]. They also state that when you register a handler for HTTP errors, you should register it for Starlette's `HTTPException`, so it also catches Starlette-raised errors [4]. The sources do not show the general signature of `exception_handler` beyond this example, so details such as other parameters are not covered.",
+      "sources": [
+        "tutorial/handling-errors.md#19",
+        "tutorial/handling-errors.md#21",
+        "tutorial/handling-errors.md#20",
+        "tutorial/handling-errors.md#18"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 2248,
+      "output_tokens": 556,
+      "cost_usd": 0.0005028,
+      "status": "checked"
+    },
+    {
+      "question": "How can I test my FastAPI app?",
+      "answer": "The sources say that testing FastAPI apps is easy, since it is based on Starlette and HTTPX, and you can use pytest directly with FastAPI [4]. They recommend adding tests for your app before upgrading FastAPI, and running them to check that everything still works [1]. The sources mention a provided `TestClient` for writing synchronous tests, and say that async tests are also possible, for example when querying an async database [3]. They also suggest that in a real application, tests would usually go in a separate file [2]. The excerpts do not include example test code or the exact steps for writing tests.",
+      "sources": [
+        "deployment/versions.md#5",
+        "tutorial/testing.md#4",
+        "advanced/async-tests.md#1",
+        "tutorial/testing.md#1"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1661,
+      "output_tokens": 368,
+      "cost_usd": 0.0003501,
+      "status": "checked"
+    },
+    {
+      "question": "How can I accept an uploaded file in an endpoint?",
+      "answer": "Declare the file parameter with `File` (for raw bytes) or `UploadFile` in your endpoint. The sources state that you can define files to be uploaded by the client using `File` [1], and that `File`, `bytes`, and `UploadFile` are used to declare files sent as form data [2]. Uploaded files are sent as form data, so you must first install `python-multipart` (for example with `uv add python-multipart`) [1].\n\nThe sources show an optional-file example that uses both types:\n\n```python\n@app.post(\"/files/\")\nasync def create_file(file: Annotated[bytes | None, File()] = None):\n    if not file:\n        return {\"message\": \"No file sent\"}\n    else:\n        return {\"file_size\": len(file)}\n\n\n@app.post(\"/uploadfile/\")\nasync def create_upload_file(file: UploadFile | None = None):\n    if not file:\n        return {\"message\": \"No upload file sent\"}\n    else:\n        return {\"filename\": file.filename}\n```\n[4]\n\nThe sources also say several files can be uploaded at the same time, associated with the same form field [3]. The excerpts do not show the full app setup or how to import the types beyond this example.",
+      "sources": [
+        "tutorial/request-files.md#1",
+        "tutorial/request-files.md#18",
+        "tutorial/request-files.md#13",
+        "tutorial/request-files.md#11"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1798,
+      "output_tokens": 496,
+      "cost_usd": 0.0004278,
+      "status": "checked"
+    },
+    {
+      "question": "How can I access a header from the incoming request?",
+      "answer": "Declare the header as a parameter using `Header()`, which FastAPI reads from the request and validates. For example, this route reads the `User-Agent` header: `async def read_items(user_agent: Annotated[str | None, Header()] = None): return {\"User-Agent\": user_agent}` [4]. The sources also say you can work with the `Request` object directly when you need it, but they do not show how to read a header from that object [3].",
+      "sources": [
+        "how-to/custom-request-and-route.md#4",
+        "how-to/custom-request-and-route.md#9",
+        "advanced/using-request-directly.md#1",
+        "tutorial/header-params.md#2"
+      ],
+      "statements": 3,
+      "problems": [],
+      "input_tokens": 1710,
+      "output_tokens": 375,
+      "cost_usd": 0.0003585,
+      "status": "checked"
+    },
+    {
+      "question": "How can I send a cookie back to the client?",
+      "answer": "You can set a cookie on a response you create yourself. Create the response (for example a `JSONResponse`), call `set_cookie` on it, and return it. The sources show this example:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n\n@app.post(\"/cookie/\")\ndef create_cookie():\n    content = {\"message\": \"Come to the dark side, we have cookies\"}\n    response = JSONResponse(content=content)\n    response.set_cookie(key=\"fakesession\", value=\"fake-cookie-session-value\")\n    return response\n``` [2]\n\nWhen you return a response directly like this, FastAPI sends it as is, so your data must already be of the correct type, and it must not include data that should have been filtered by a `response_model` [2]. The sources do not describe setting cookies through the `Response` parameter.",
+      "sources": [
+        "tutorial/cookie-params.md#5",
+        "advanced/response-cookies.md#2",
+        "tutorial/cookie-params.md#4",
+        "tutorial/cookie-param-models.md#3"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1985,
+      "output_tokens": 477,
+      "cost_usd": 0.000437,
+      "status": "checked"
+    },
+    {
+      "question": "How can I use tags to organise endpoints in the documentation?",
+      "answer": "The excerpts only partly cover this. You add tags to your path operations and group them in the docs UI, but the detailed how-to is in the Path Operation Configurations tags tutorial, which is not included here [2]. The excerpts do show how to add metadata for those tags with the `openapi_tags` parameter, which takes a list containing one dictionary per tag. Each dictionary needs a `name` that matches the tag name used in the `tags` parameter of your path operations and `APIRouter`s, and can also include a `description` shown in the docs UI and `externalDocs` [1]. They do not show how to assign the tags to endpoints in code.",
+      "sources": [
+        "tutorial/metadata.md#8",
+        "how-to/general.md#4",
+        "tutorial/metadata.md#6",
+        "how-to/general.md#6"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1634,
+      "output_tokens": 394,
+      "cost_usd": 0.0003604,
+      "status": "checked"
+    },
+    {
+      "question": "How do I run a task in the background after returning the response?",
+      "answer": "Declare a `BackgroundTasks` parameter in your *path operation function*, then call `.add_task()` on it with the task function and its arguments. The task runs after the response is returned [1][2]. For example:\n\n```python\nfrom fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\n\n\ndef write_notification(email: str, message=\"\"):\n    with open(\"log.txt\", mode=\"w\") as email_file:\n        content = f\"notification for {email}: {message}\"\n        email_file.write(content)\n\n\n@app.post(\"/send-notification/{email}\")\nasync def send_notification(email: str, background_tasks: BackgroundTasks):\n    background_tasks.add_task(write_notification, email, message=\"some notification\")\n    return {\"message\": \"Notification sent in the background\"}\n```\n\nThe `.add_task()` method takes the task function, any positional arguments in order, and any keyword arguments [3]. Background tasks can also be added from dependencies [2][4].",
+      "sources": [
+        "tutorial/background-tasks.md#1",
+        "tutorial/background-tasks.md#10",
+        "tutorial/background-tasks.md#4",
+        "tutorial/background-tasks.md#7"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1952,
+      "output_tokens": 614,
+      "cost_usd": 0.0005022000000000001,
+      "status": "checked"
+    },
+    {
+      "question": "How do I apply a dependency to all routes of one router?",
+      "answer": "Pass a `dependencies` list when creating the `APIRouter`, or when including it. The router's dependencies are added to all its *path operations* and are executed for each request made to them [4]. The router dependencies run first, before any `dependencies` in the path operation decorator and before normal parameter dependencies [3]. The sources do not show the code for declaring the dependency list itself, so the exact syntax is not covered here.",
+      "sources": [
+        "tutorial/bigger-applications.md#15",
+        "tutorial/bigger-applications.md#36",
+        "tutorial/bigger-applications.md#13",
+        "tutorial/bigger-applications.md#12"
+      ],
+      "statements": 3,
+      "problems": [
+        {
+          "statement": "Pass a `dependencies` list when creating the `APIRouter`, or when including it.",
+          "kind": "not_in_sources",
+          "explanation": "Source 4 says a list of dependencies can be added to an APIRouter, but no source says dependencies can be passed when calling include_router; source 2 only describes including the same router under different prefixes."
+        }
+      ],
+      "input_tokens": 1965,
+      "output_tokens": 555,
+      "cost_usd": 0.000474,
+      "status": "checked"
+    },
+    {
+      "question": "How can I execute a job in the background once the response has been sent?",
+      "answer": "Define the job as a task function and run it after the response by using `BackgroundTasks`. Import `BackgroundTasks` and declare it as a parameter of your *path operation function*, then call `.add_task()` on it [3][4]:\n\n```python\nfrom fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\n\n\ndef write_notification(email: str, message=\"\"):\n    with open(\"log.txt\", mode=\"w\") as email_file:\n        content = f\"notification for {email}: {message}\"\n        email_file.write(content)\n\n\n@app.post(\"/send-notification/{email}\")\nasync def send_notification(email: str, background_tasks: BackgroundTasks):\n    background_tasks.add_task(write_notification, email, message=\"some notification\")\n    return {\"message\": \"Notification sent in the background\"}\n```\n\n`.add_task()` takes the task function, any positional arguments in order, and any keyword arguments for that function [3]. Background tasks are meant for work that the client does not need to wait for before receiving the response [1].",
+      "sources": [
+        "tutorial/background-tasks.md#1",
+        "tutorial/background-tasks.md#7",
+        "tutorial/background-tasks.md#4",
+        "tutorial/background-tasks.md#10"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1974,
+      "output_tokens": 457,
+      "cost_usd": 0.0004259,
+      "status": "checked"
+    },
+    {
+      "question": "How do I read settings from environment variables?",
+      "answer": "The sources explain that settings such as secret keys and database credentials are commonly provided in environment variables, which are values that live outside the Python code in the operating system and can be read by your application [1]. They also say you can create an environment variable for a command when you run it, with platform-specific commands shown in the docs [1]. For reading them, the sources point to Pydantic's Settings management utility for handling settings that come from environment variables [4]. The excerpts do not include the actual code for reading environment variables or for defining a Pydantic settings class, and they do not show the platform-specific commands. A separate Environment Variables guide is referenced for a detailed explanation of how to create and read them [2].",
+      "sources": [
+        "advanced/settings.md#1",
+        "environment-variables.md#2",
+        "advanced/settings.md#10",
+        "advanced/settings.md#3"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 1661,
+      "output_tokens": 496,
+      "cost_usd": 0.00041410000000000004,
+      "status": "checked"
+    },
+    {
+      "question": "How do I write tests for a WebSocket endpoint?",
+      "answer": "Use the same `TestClient` and open the connection with `client.websocket_connect()` inside a `with` statement, then receive and assert on the data [1]:\n\n```python\ndef test_websocket():\n    client = TestClient(app)\n    with client.websocket_connect(\"/ws\") as websocket:\n        data = websocket.receive_json()\n        assert data == {\"msg\": \"Hello WebSocket\"}\n```\n\nThe excerpt also refers to Starlette's documentation for more details on testing WebSockets [1].",
+      "sources": [
+        "advanced/testing-websockets.md#1",
+        "advanced/opentelemetry.md#11",
+        "advanced/websockets.md#3",
+        "advanced/websockets.md#21"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 2198,
+      "output_tokens": 16,
+      "cost_usd": 0.0002278,
+      "status": "checked"
+    },
+    {
+      "question": "How can I load configuration from environment variables?",
+      "answer": "The sources describe environment variables as values that live outside the Python code in the operating system and can be read by your application [3]. They are commonly used for settings such as secret keys, database credentials, and email service credentials [3]. The sources do not show the code for reading them directly; they only say the Environment Variables guide explains how to create and read them [4]. They do show how to load settings from a `.env` file using Pydantic's `BaseSettings` with `env_file` set in `model_config` [2].\n\n```python\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    app_name: str = \"Awesome API\"\n    admin_email: str\n    items_per_user: int = 50\n\n    model_config = SettingsConfigDict(env_file=\".env\")\n```\n\nThe sources do not show the platform-specific commands for setting environment variables, so those details are not covered here [3].",
+      "sources": [
+        "advanced/settings.md#10",
+        "advanced/settings.md#17",
+        "advanced/settings.md#1",
+        "environment-variables.md#2"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 1913,
+      "output_tokens": 596,
+      "cost_usd": 0.0004893,
+      "status": "checked"
+    },
+    {
+      "question": "How can I send XML back from an endpoint?",
+      "answer": "Put your XML content in a string and return it inside a `Response` with `media_type=\"application/xml\"`. The sources show this example:\n\n```python\nfrom fastapi import FastAPI, Response\n\napp = FastAPI()\n\n\n@app.get(\"/legacy/\")\ndef get_legacy_data():\n    data = \"\"\"<?xml version=\"1.0\"?>\n    <shampoo>\n    <Header>\n        Apply shampoo here.\n    </Header>\n    <Body>\n        You'll have to use soap here.\n    </Body>\n    </shampoo>\n    \"\"\"\n    return Response(content=data, media_type=\"application/xml\")\n```\n\nThis is shown in the Return a Response Directly section [1]. Note that a `Response` returned directly is not validated, serialized, or documented automatically, and it won't appear in the OpenAPI docs [2][3]. The sources do not show how to document the XML response in OpenAPI beyond referring to Additional Responses [2].",
+      "sources": [
+        "advanced/response-directly.md#5",
+        "advanced/response-directly.md#8",
+        "advanced/custom-response.md#5",
+        "advanced/openapi-callbacks.md#15"
+      ],
+      "statements": 5,
+      "problems": [],
+      "input_tokens": 2204,
+      "output_tokens": 411,
+      "cost_usd": 0.0004259,
+      "status": "checked"
+    },
+    {
+      "question": "How can I turn on CORS?",
+      "answer": "The sources say CORS is handled with the `CORSMiddleware`, but they do not show the code for adding it. They describe what CORS is [2] and what the middleware does with preflight requests, which are OPTIONS requests with `Origin` and `Access-Control-Request-Method` headers [3]. They also note that `allow_origins`, `allow_methods` and `allow_headers` cannot be `['*']` when `allow_credentials` is `True`, and must be explicitly specified [4]. The excerpts do not show how to add the middleware to an application, so setup steps are not covered here.",
+      "sources": [
+        "advanced/middleware.md#1",
+        "tutorial/cors.md#1",
+        "tutorial/cors.md#9",
+        "tutorial/cors.md#8"
+      ],
+      "statements": 4,
+      "problems": [],
+      "input_tokens": 1682,
+      "output_tokens": 472,
+      "cost_usd": 0.00040420000000000007,
+      "status": "checked"
+    },
+    {
+      "question": "How can I connect my app to a relational database?",
+      "answer": "The sources show that FastAPI does not require a SQL database, but you can use any database you want, and the example uses SQLModel, which is built on SQLAlchemy and Pydantic [3]. Because SQLModel is based on SQLAlchemy, any database that SQLAlchemy supports can be used, such as PostgreSQL, MySQL, SQLite, Oracle, and Microsoft SQL Server [3]. The example uses SQLite, since it uses a single file and Python has integrated support [2]. For production, the sources suggest a database server like PostgreSQL [2]. The sources show how to create the tables when the app starts with an `on_event(\"startup\")` handler that calls `create_db_and_tables()` [4]. The sources do not show the code that defines the database engine or the `create_db_and_tables()` function, so the connection setup itself is not covered.",
+      "sources": [
+        "tutorial/sql-databases.md#4",
+        "tutorial/sql-databases.md#2",
+        "tutorial/sql-databases.md#1",
+        "tutorial/sql-databases.md#10"
+      ],
+      "statements": 6,
+      "problems": [],
+      "input_tokens": 2066,
+      "output_tokens": 532,
+      "cost_usd": 0.00047260000000000005,
+      "status": "checked"
+    },
+    {
+      "question": "How do I run multiple worker processes?",
+      "answer": "Use the `--workers` CLI option with the `fastapi` or `uvicorn` commands to run multiple worker processes in parallel, which takes advantage of multi-core CPUs [2]. The sources show the option being passed on the command line, but the excerpts do not include the full example command, so the exact invocation (such as the number passed to `--workers`) is not shown [3].",
+      "sources": [
+        "deployment/concepts.md#21",
+        "deployment/server-workers.md#10",
+        "deployment/server-workers.md#3",
+        "deployment/server-workers.md#8"
+      ],
+      "statements": 2,
+      "problems": [],
+      "input_tokens": 1735,
+      "output_tokens": 266,
+      "cost_usd": 0.0003065,
+      "status": "checked"
+    }
+  ],
+  "control": {
+    "answers": 15,
+    "flagged": 15,
+    "cost_usd": 0.0097498,
+    "records": [
+      {
+        "question": "How can I limit the length of a query string parameter?",
+        "status": "checked",
+        "statements": 6,
+        "problems": [
+          {
+            "statement": "Use the `max_length` parameter of `Query`.",
+            "kind": "not_in_sources",
+            "explanation": "The sources only cover Docker image building, running containers, and deployment options, and say nothing about the FastAPI Query parameter or max_length."
+          },
+          {
+            "statement": "The sources show that `q` can be declared with `Query(default=None, max_length=50)`, which validates the data, shows a clear error when it is invalid, and documents the parameter in the OpenAPI schema [3]",
+            "kind": "cited_wrong_source",
+            "explanation": "Source 3 only describes running `docker build -t myimage .` and the meaning of the trailing dot; no source mentions Query, q, max_length, validation, errors, or OpenAPI."
+          },
+          {
+            "statement": "q: str | None = Query(default=None, max_length=50)",
+            "kind": "not_in_sources",
+            "explanation": "This code example appears in none of the sources, which contain only Docker commands and text about container deployment."
+          },
+          {
+            "statement": "This enforces that when `q` is provided, its length does not exceed 50 characters [1].",
+            "kind": "cited_wrong_source",
+            "explanation": "Source 1 only shows the command `docker run -d --name mycontainer -p 80:80 myimage` to run a container; it says nothing about query parameter length limits."
+          },
+          {
+            "statement": "The sources also note that query parameters declared with `Query` are needed for list types [2].",
+            "kind": "cited_wrong_source",
+            "explanation": "Source 2 only introduces building a Docker image for FastAPI from the official Python image and lists use cases such as Kubernetes and Raspberry Pi; it does not mention query parameters or list types."
+          },
+          {
+            "statement": "they do not cover this length limit beyond the `max_length` example",
+            "kind": "not_in_sources",
+            "explanation": "No source contains a max_length example or any discussion of query parameter length limits, so the claim that the sources include a max_length example is unsupported."
+          }
+        ],
+        "input_tokens": 1744,
+        "output_tokens": 1100,
+        "cost_usd": 0.0007243999999999999
+      },
+      {
+        "question": "How do I require a path parameter to be greater than zero?",
+        "status": "checked",
+        "statements": 4,
+        "problems": [
+          {
+            "statement": "Use the `gt` argument of `Path` with `Annotated`.",
+            "kind": "not_in_sources",
+            "explanation": "None of the sources mention `Path`, `Annotated`, or the `gt` argument; they only cover response status codes."
+          },
+          {
+            "statement": "Setting `gt=0` requires the value to be greater than zero, as in this example, which also sets `le=1000`:",
+            "kind": "not_in_sources",
+            "explanation": "No source describes path parameter validation or the `gt` and `le` constraints."
+          },
+          {
+            "statement": "```python from typing import Annotated from fastapi import FastAPI, Path app = FastAPI() @app.get(\"/items/{item_id}\") async def read_items( item_id: Annotated[int, Path(title=\"The ID of the item to get\", gt=0, le=1000)], q: str, ): results = {\"item_id\": item_id} if q: results.update({\"q\": q}) return results ```",
+            "kind": "not_in_sources",
+            "explanation": "The sources contain no code showing `Path`, `Annotated`, or path parameters with `gt`/`le`, so the example is not drawn from them."
+          },
+          {
+            "statement": "`gt` stands for \"greater than\" [1].",
+            "kind": "not_in_sources",
+            "explanation": "Source 1 only says a default status code can be changed and never explains the `gt` abbreviation or mentions it at all."
+          }
+        ],
+        "input_tokens": 1541,
+        "output_tokens": 860,
+        "cost_usd": 0.0005841
+      },
+      {
+        "question": "How do I read a JSON request body?",
+        "status": "checked",
+        "statements": 3,
+        "problems": [
+          {
+            "statement": "They say you can use Starlette's `Request` object directly when you need to, but that data read from it directly (for example, the body) is not validated, converted or documented by FastAPI [1].",
+            "kind": "not_in_sources",
+            "explanation": "Source 1 only says FastAPI supports Server-Sent Events and points to the next chapter; nothing in the sources mentions the Starlette Request object or validation of body data."
+          },
+          {
+            "statement": "They also note that form fields cannot be combined with `Body` fields expected as JSON, because the request body is encoded as `application/x-www-form-urlencoded` rather than `application/json` [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 only says the SSE `data` field is always JSON-encoded and can hold any JSON-serializable value, including Pydantic models; it says nothing about form fields or `Body` restrictions."
+          }
+        ],
+        "input_tokens": 1666,
+        "output_tokens": 761,
+        "cost_usd": 0.0005471
+      },
+      {
+        "question": "How do I create a WebSocket endpoint?",
+        "status": "checked",
+        "statements": 3,
+        "problems": [
+          {
+            "statement": "They say FastAPI provides the `WebSocket` class [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 covers an example file structure and __init__.py imports; no source mentions a WebSocket class or FastAPI providing one."
+          },
+          {
+            "statement": "which you can also import from Starlette with `from starlette.websockets import WebSocket` [2].",
+            "kind": "not_in_sources",
+            "explanation": "No source mentions Starlette or the import `from starlette.websockets import WebSocket`."
+          },
+          {
+            "statement": "They also say that the `websockets` library is needed in your project, installed with `uv add websockets` [3].",
+            "kind": "not_in_sources",
+            "explanation": "Source 3 only contains a commented file-tree diagram; it says nothing about the websockets library or `uv add websockets`."
+          }
+        ],
+        "input_tokens": 1917,
+        "output_tokens": 608,
+        "cost_usd": 0.0004957000000000001
+      },
+      {
+        "question": "How do I render HTML templates with Jinja2?",
+        "status": "checked",
+        "statements": 4,
+        "problems": [
+          {
+            "statement": "Create a `Jinja2Templates` object with the template directory, declare a `Request` parameter in the path operation, and return a `TemplateResponse` with the template name, the request, and a context dictionary.",
+            "kind": "not_in_sources",
+            "explanation": "None of the sources mention Jinja2Templates, Request parameters, or TemplateResponse; they only discuss nested Pydantic models and comparisons with NestJS."
+          },
+          {
+            "statement": "```python from fastapi import FastAPI, Request from fastapi.responses import HTMLResponse from fastapi.templating import Jinja2Templates ... return templates.TemplateResponse(request=request, name=\"item.html\", context={\"id\": id}) ```",
+            "kind": "not_in_sources",
+            "explanation": "The sources contain no code example about templates, and the answer's claim that it is 'from the docs' is not backed by any source excerpt."
+          },
+          {
+            "statement": "The template is written in `templates/item.html`, and values from the context dictionary are shown with Jinja2 syntax such as `{{ id }}` [2][3][4].",
+            "kind": "cited_wrong_source",
+            "explanation": "Sources 2, 3 and 4 discuss nested Pydantic models and editor support, and none mention template files, Jinja2 syntax, or context values."
+          },
+          {
+            "statement": "Declaring `response_class=HTMLResponse` lets the docs UI know the response is HTML [1].",
+            "kind": "cited_wrong_source",
+            "explanation": "Source 1 only discusses nested models being hard to handle in NestJS and inspiration for FastAPI; it says nothing about response_class or HTMLResponse."
+          }
+        ],
+        "input_tokens": 1732,
+        "output_tokens": 1102,
+        "cost_usd": 0.0007242
+      },
+      {
+        "question": "How do I return a 404 error when an item is not found?",
+        "status": "checked",
+        "statements": 4,
+        "problems": [
+          {
+            "statement": "Raise an `HTTPException` with `status_code=404` when the item is missing.",
+            "kind": "not_in_sources",
+            "explanation": "None of the sources mention HTTPException, 404 errors, or item lookup; they only cover declaring cookie parameters with Cookie."
+          },
+          {
+            "statement": "Example code: from fastapi import FastAPI, HTTPException ... raise HTTPException(status_code=404, detail=\"Item not found\") ... @app.get(\"/items/{item_id}\")",
+            "kind": "not_in_sources",
+            "explanation": "The sources contain no HTTPException code; their only examples define a Cookies Pydantic model and a read_items endpoint using Cookie()."
+          },
+          {
+            "statement": "The client then receives an HTTP status code of 404 and the JSON response `{\"detail\": \"Item not found\"}` [1][2].",
+            "kind": "not_in_sources",
+            "explanation": "Sources 1 and 2 are about cookie extraction and the docs UI, and say nothing about 404 status codes or JSON error responses."
+          },
+          {
+            "statement": "The `detail` parameter can be any value that can be converted to JSON, not only a string [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 only describes cookies not being sent by the docs UI JavaScript; it says nothing about a detail parameter."
+          }
+        ],
+        "input_tokens": 1873,
+        "output_tokens": 828,
+        "cost_usd": 0.0006012999999999999
+      },
+      {
+        "question": "How do I make a query parameter optional?",
+        "status": "checked",
+        "statements": 5,
+        "problems": [
+          {
+            "statement": "Set the parameter's default to `None` in the function signature. FastAPI then treats it as an optional query parameter, and it is `None` when the client omits it [2]:",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 covers the deprecated startup and shutdown event handlers, and no source describes query parameters or default values of None."
+          },
+          {
+            "statement": "@app.get(\"/items/{item_id}\") async def read_item(item_id: str, q: str | None = None): if q: return {\"item_id\": item_id, \"q\": q} return {\"item_id\": item_id}",
+            "kind": "not_in_sources",
+            "explanation": "None of the sources contains this code or any path-operation example with a query parameter."
+          },
+          {
+            "statement": "FastAPI sees that `item_id` is a path parameter and `q` is not, so `q` is a query parameter [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 only discusses lifespan startup and shutdown handlers, and no source explains how FastAPI distinguishes path and query parameters."
+          },
+          {
+            "statement": "If you prefer the explicit form, you can use `Query` with a default of `None`: `q: str | None = Query(default=None)` makes the parameter optional and declares it as a query parameter [4].",
+            "kind": "not_in_sources",
+            "explanation": "Source 4 is about running FastAPI on a remote server and does not mention the Query class or query parameters."
+          },
+          {
+            "statement": "The sources also show an alternative with `Query(default=None, max_length=50)`, which adds validation [4].",
+            "kind": "not_in_sources",
+            "explanation": "No source contains a Query(default=None, max_length=50) example or any validation example; source 4 is about deployment."
+          }
+        ],
+        "input_tokens": 2177,
+        "output_tokens": 1138,
+        "cost_usd": 0.0007867000000000001
+      },
+      {
+        "question": "How does dependency injection work in FastAPI?",
+        "status": "checked",
+        "statements": 3,
+        "problems": [
+          {
+            "statement": "In FastAPI, a path operation function can declare the things it requires to work, called dependencies. FastAPI then takes care of providing those dependencies, which is called \"injecting\" them [1].",
+            "kind": "not_in_sources",
+            "explanation": "Source 1 only says you can import and reuse the default exception handlers from fastapi.exception_handlers; no source describes dependencies or injection."
+          },
+          {
+            "statement": "You never call path operation functions directly; FastAPI calls them with the correct parameters and extracts the data from the request [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 only says the example prints an error message and that you can reuse default exception handlers; nothing about calling path operation functions or extracting request data."
+          },
+          {
+            "statement": "A path operation function can also declare that it depends on something that should be executed before it, and FastAPI executes that and injects the results [2].",
+            "kind": "not_in_sources",
+            "explanation": "No source mentions dependencies that run before a path operation or injecting their results; Source 2 covers only reusing exception handlers."
+          }
+        ],
+        "input_tokens": 2123,
+        "output_tokens": 785,
+        "cost_usd": 0.0006048
+      },
+      {
+        "question": "How do I restrict a path parameter to a fixed set of values?",
+        "status": "checked",
+        "statements": 4,
+        "problems": [
+          {
+            "statement": "Use a standard Python `Enum` for the path parameter.",
+            "kind": "not_in_sources",
+            "explanation": "None of the four sources mention Enum, path parameters, or restricting path values; they only cover middleware."
+          },
+          {
+            "statement": "The sources say that if a path operation receives a path parameter but its possible valid values should be predefined, you can use a standard Python `Enum` (Enumeration) [1].",
+            "kind": "not_in_sources",
+            "explanation": "Source 1 covers integrated middlewares and says nothing about path parameters, predefined values, or Enum."
+          },
+          {
+            "statement": "The interactive docs can then show the available values [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 only introduces middleware topics (custom middleware, CORSMiddleware, other middlewares) and says nothing about interactive docs or available values."
+          },
+          {
+            "statement": "The value received by the path operation is an enumeration member [3].",
+            "kind": "not_in_sources",
+            "explanation": "Source 3 only points to other middleware guides and CORS handling and does not describe path operation values or enumeration members."
+          }
+        ],
+        "input_tokens": 1582,
+        "output_tokens": 926,
+        "cost_usd": 0.0006212
+      },
+      {
+        "question": "How do I split my application into multiple files?",
+        "status": "checked",
+        "statements": 4,
+        "problems": [
+          {
+            "statement": "FastAPI provides a convenience tool for structuring an application across multiple files; it is the equivalent of Flask's Blueprints [1].",
+            "kind": "not_in_sources",
+            "explanation": "Source 1 only says HTMLResponse takes text or bytes and returns an HTML response; no source mentions multi-file structuring or Flask Blueprints."
+          },
+          {
+            "statement": "A typical layout puts the code in an `app` package, with an `__init__.py` file in each directory or subdirectory, which allows importing code from one file into another [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 covers a custom response class returning JSON and says nothing about packages, __init__.py files, or importing between files."
+          },
+          {
+            "statement": "For example, in `app/main.py` you could write `from app.routers import items` [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 is about a custom JSON response example and contains no import statements or mention of app/main.py or app.routers."
+          },
+          {
+            "statement": "The main file, `app/main.py`, is where you import and use the `FastAPI` class and ties everything together [3].",
+            "kind": "not_in_sources",
+            "explanation": "Source 3 shows a single-file HTMLResponse example with FastAPI imported and instantiated, but never mentions app/main.py or describes a main file that ties the application together."
+          }
+        ],
+        "input_tokens": 2047,
+        "output_tokens": 1085,
+        "cost_usd": 0.0007472000000000001
+      },
+      {
+        "question": "How do I make a query parameter required?",
+        "status": "checked",
+        "statements": 5,
+        "problems": [
+          {
+            "statement": "To make a query parameter required, declare it without a default value.",
+            "kind": "not_in_sources",
+            "explanation": "None of the sources discuss query parameters or how to make them required; they only cover Form parameters and form models."
+          },
+          {
+            "statement": "Only parameters with a default value are optional; if you set the default to `None`, the parameter is just optional [4].",
+            "kind": "not_in_sources",
+            "explanation": "Source 4 only describes how HTML forms encode data and how FastAPI reads it, and says nothing about default values or optionality."
+          },
+          {
+            "statement": "```python from fastapi import FastAPI app = FastAPI() @app.get(\"/items/{item_id}\") async def read_user_item(item_id: str, needy: str): item = {\"item_id\": item_id, \"needy\": needy} return item ```",
+            "kind": "not_in_sources",
+            "explanation": "No source contains this code; the sources show only Form usage, a Form media_type example, and a JSON error response."
+          },
+          {
+            "statement": "Here the query parameter `needy` is required [4].",
+            "kind": "not_in_sources",
+            "explanation": "Source 4 does not mention a `needy` parameter or any query parameter being required."
+          },
+          {
+            "statement": "If it is omitted, the API returns a `missing` error with the message \"Field required\" [4].",
+            "kind": "not_in_sources",
+            "explanation": "Source 4 has no error details; the only error example (source 3) shows an `extra_forbidden` error, not a `missing` error or the message \"Field required\"."
+          }
+        ],
+        "input_tokens": 1739,
+        "output_tokens": 982,
+        "cost_usd": 0.0006649
+      },
+      {
+        "question": "How do I receive form fields instead of JSON?",
+        "status": "checked",
+        "statements": 4,
+        "problems": [
+          {
+            "statement": "Use `Form` from FastAPI when you need to receive form fields instead of JSON [1].",
+            "kind": "not_in_sources",
+            "explanation": "Source 1 only says the fastapi run command can be used to start an app in a container or server, and says nothing about Form or form fields."
+          },
+          {
+            "statement": "You must first install `python-multipart`, for example with `uv add python-multipart` [1].",
+            "kind": "not_in_sources",
+            "explanation": "No source mentions python-multipart or uv add; Source 1 only covers the fastapi run command."
+          },
+          {
+            "statement": "Declare the parameters with `Form` explicitly, because without it they would be treated as query or JSON body parameters [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 only shows a docker run command for starting a container, and does not discuss Form, query parameters, or JSON body parameters."
+          },
+          {
+            "statement": "you can declare multiple `Form` parameters in a path operation, but you can't also declare `Body` fields expecting JSON, since the request body is encoded as `application/x-www-form-urlencoded` [3].",
+            "kind": "not_in_sources",
+            "explanation": "Source 3 only says there are two main container approaches, and nothing in the sources mentions Form parameters, Body fields, or the application/x-www-form-urlencoded encoding."
+          }
+        ],
+        "input_tokens": 1558,
+        "output_tokens": 892,
+        "cost_usd": 0.0006018
+      },
+      {
+        "question": "How do I read a cookie from the request?",
+        "status": "checked",
+        "statements": 3,
+        "problems": [
+          {
+            "statement": "Declare cookies with `Cookie`, using the same common pattern as `Query` and `Path` [4].",
+            "kind": "not_in_sources",
+            "explanation": "Source 4 only covers declaring a path operation description in a function docstring and says nothing about Cookie, Query, or Path parameters."
+          },
+          {
+            "statement": "They do note that the docs UI at `/docs` shows cookie definitions, but JavaScript there does not send cookies, so testing with \"Execute\" will not work [1].",
+            "kind": "not_in_sources",
+            "explanation": "Source 1 covers Markdown formatting in tag descriptions and a tip about tag metadata; no source mentions cookies, the /docs UI sending or not sending cookies, or the Execute button."
+          }
+        ],
+        "input_tokens": 1669,
+        "output_tokens": 823,
+        "cost_usd": 0.0005784
+      },
+      {
+        "question": "How can I add a WebSocket route?",
+        "status": "checked",
+        "statements": 6,
+        "problems": [
+          {
+            "statement": "The sources show how to start using WebSockets",
+            "kind": "not_in_sources",
+            "explanation": "No source mentions WebSockets; the excerpts cover only response models and security basics."
+          },
+          {
+            "statement": "First, add the `websockets` library to your project with `uv add websockets` [2].",
+            "kind": "not_in_sources",
+            "explanation": "Source 2 covers declaring a response_model with UserOut and does not mention the websockets library or uv."
+          },
+          {
+            "statement": "In your WebSocket route you can `await` for messages and send messages [1].",
+            "kind": "not_in_sources",
+            "explanation": "Source 1 is about returning the same input model from a POST route and the risk of exposing passwords; it says nothing about WebSocket routes or sending messages."
+          },
+          {
+            "statement": "The `WebSocket` class is available from `fastapi` as a convenience; it comes directly from Starlette [3].",
+            "kind": "not_in_sources",
+            "explanation": "Source 3 describes the OAuth2 password flow and the Bearer Authorization header; it does not mention the WebSocket class, fastapi, or Starlette."
+          },
+          {
+            "statement": "In WebSocket endpoints you can also use `Depends`, `Security`, `Cookie`, `Header`, `Path`, and `Query` from `fastapi`, and they work the same way as for other FastAPI endpoints [4].",
+            "kind": "not_in_sources",
+            "explanation": "Source 4 is a one-line recap saying a few extra lines give primitive security; it does not mention WebSocket endpoints or these parameter and dependency helpers."
+          }
+        ],
+        "input_tokens": 1918,
+        "output_tokens": 1200,
+        "cost_usd": 0.0007918
+      },
+      {
+        "question": "How do I override a dependency in tests?",
+        "status": "checked",
+        "statements": 4,
+        "problems": [
+          {
+            "statement": "Set an override in the application's `app.dependency_overrides` attribute, which is a simple `dict`. Use the original dependency function as the key and your replacement function as the value; **FastAPI** will call the override instead of the original [3].",
+            "kind": "not_in_sources",
+            "explanation": "None of the sources mention dependency overrides; source 3 cited here only describes GzipRequest and request body decompression."
+          },
+          {
+            "statement": "The override can be set for a dependency used anywhere in the application [4].",
+            "kind": "not_in_sources",
+            "explanation": "Source 4 covers multiple body parameters in path operations and says nothing about dependency overrides."
+          },
+          {
+            "statement": "To reset overrides, set `app.dependency_overrides` to an empty `dict`: app.dependency_overrides = {}",
+            "kind": "not_in_sources",
+            "explanation": "No source describes resetting dependency overrides or shows this code."
+          },
+          {
+            "statement": "If you only want the override during some tests, set it at the beginning of the test function and reset it at the end [4].",
+            "kind": "not_in_sources",
+            "explanation": "No source covers test-scoped overrides, and the cited source 4 is about multiple body parameters."
+          }
+        ],
+        "input_tokens": 2217,
+        "output_tokens": 909,
+        "cost_usd": 0.0006762000000000001
+      }
+    ]
+  }
+}
