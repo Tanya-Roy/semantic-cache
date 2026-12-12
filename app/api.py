@@ -77,7 +77,7 @@ def create_app(assistant: Assistant | None = None) -> FastAPI:
             logging.getLogger("app").setLevel(logging.INFO)
             app.state.assistant = create_assistant(Settings.from_env())
             # The model is slow on its first use; pay that at start, not on the first request.
-            app.state.assistant.embedder.embed(["warm up"])
+            app.state.assistant.warm_up()
             logger.info("Ready: %d answers in the cache", len(app.state.assistant.cache))
         else:
             app.state.assistant = assistant

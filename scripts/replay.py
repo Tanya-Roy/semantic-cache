@@ -17,7 +17,7 @@ import random
 import shutil
 import statistics
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 from app.answering import Answer, Generation, create_answerer
@@ -71,6 +71,7 @@ class ReplayResult:
     reuse_check: str | None = None
     search_attempts: int = 0
     dropped_citations: int = 0
+    checks_made: int = 0
 
 
 class DryRunAnswerer:
@@ -161,6 +162,7 @@ def run_replay(assistant: Assistant, questions: list[Question], progress=None) -
                 reuse_check=asked.reuse_check,
                 search_attempts=asked.search_attempts,
                 dropped_citations=asked.dropped_citations,
+                checks_made=asked.checks_made,
             )
         results.append(result)
         if progress:
@@ -209,6 +211,8 @@ def summarize(results: list[ReplayResult], threshold: float) -> dict:
             verdict: sum(result.reuse_check == verdict for result in results)
             for verdict in ("passed", "rejected", "failed")
         },
+        # More than the three numbers above together when a question had several candidates.
+        "checks_made": sum(result.checks_made for result in results),
         "searches_repeated": sum(result.search_attempts > 1 for result in results),
         "dropped_citations": sum(result.dropped_citations for result in results),
         "by_kind": by_kind,
@@ -233,7 +237,8 @@ def format_report(summary: dict, dry_run: bool) -> str:
         f"Cost: ${summary['cost_usd']:.6f}   saved by the cache: ${summary['saved_usd']:.6f}",
         f"Reuses: {summary['correct_reuses']} correct, {summary['wrong_reuses']} wrong",
         f"Second check before reuse: {summary['reuse_checks']['passed']} passed, "
-        f"{summary['reuse_checks']['rejected']} rejected, {summary['reuse_checks']['failed']} failed",
+        f"{summary['reuse_checks']['rejected']} rejected, {summary['reuse_checks']['failed']} failed "
+        f"({summary['checks_made']} checks made)",
         f"Searches that had to look further: {summary['searches_repeated']}",
         f"Citations dropped because the quote was not in the source: {summary['dropped_citations']}",
         "",
@@ -246,11 +251,11 @@ def format_report(summary: dict, dry_run: bool) -> str:
     return "\n".join(lines)
 
 
-def prepare_database(source: Path, target: Path, fingerprint: str) -> None:
+def prepare_database(source: Path, target: Path, fingerprint: str, question_model: str | None = None) -> None:
     """Copies the database, so the index does not have to be built again, and empties cache and log."""
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target)
-    SemanticCache(target, cache_namespace(fingerprint)).clear()
+    SemanticCache(target, cache_namespace(fingerprint, question_model)).clear()
     RequestLog(target).clear()
 
 
@@ -264,9 +269,14 @@ def main(argv: list[str]) -> None:
     parser.add_argument("--check", choices=("on", "off"), help="second check before reuse (default: the setting; off in a dry run)")
     parser.add_argument("--attempts", type=int, help="search attempts per question (default: the setting; 1 in a dry run)")
     parser.add_argument("--label", help="added to the names of the result file and the database")
+    parser.add_argument("--cache-model", help="embedding model for the cached questions (default: the setting)")
+    parser.add_argument("--candidates", type=int, help="cached questions examined per question (default: the setting)")
     arguments = parser.parse_args(argv)
 
     settings = Settings.from_env()
+    if arguments.cache_model:
+        settings = replace(settings, cache_embedding_model=arguments.cache_model)
+    candidates = arguments.candidates or settings.reuse_candidates
     threshold = settings.similarity_threshold if arguments.threshold is None else arguments.threshold
     use_check = settings.reuse_check and not arguments.dry_run if arguments.check is None else arguments.check == "on"
     attempts = arguments.attempts or (1 if arguments.dry_run else settings.search_attempts)
@@ -283,12 +293,15 @@ def main(argv: list[str]) -> None:
     name = f"replay-{threshold:.2f}" + ("-dry" if arguments.dry_run else "")
     name += f"-{arguments.label}" if arguments.label else ""
     database = settings.db_path.with_name(f"{name}.db")
-    prepare_database(settings.db_path, database, index.fingerprint)
+    cache_model = settings.separate_cache_model
+    prepare_database(settings.db_path, database, index.fingerprint, cache_model)
+    cache = SemanticCache(database, cache_namespace(index.fingerprint, cache_model), settings.vector_index)
     assistant = Assistant(
-        embedder, index, SemanticCache(database, cache_namespace(index.fingerprint)), answerer, threshold,
+        embedder, index, cache, answerer, threshold,
         settings.top_k, RequestLog(database), reuse_checker=checker, search_attempts=attempts,
+        cache_embedder=Embedder(cache_model) if cache_model else None, reuse_candidates=candidates,
     )
-    embedder.embed(["warm up"])
+    assistant.warm_up()
 
     def progress(result: ReplayResult) -> None:
         similarity = "  -  " if result.similarity is None else f"{result.similarity:.3f}"
@@ -311,6 +324,8 @@ def main(argv: list[str]) -> None:
     output.write_text(
         json.dumps({"summary": summary, "seed": arguments.seed, "model": answerer.model,
                     "reuse_check": use_check, "search_attempts": attempts,
+                    "cache_embedding_model": cache_model or settings.embedding_model,
+                    "reuse_candidates": candidates, "vector_index": settings.vector_index,
                     "results": [asdict(result) for result in results]}, indent=2) + "\n",
         encoding="utf-8",
     )

@@ -10,8 +10,9 @@ import numpy as np
 
 from app.chunking import Chunk, chunk_pages
 from app.config import Settings
-from app.embeddings import Embedder, cosine_similarity
+from app.embeddings import Embedder
 from app.loaders import get_loader
+from app.vector_index import EXACT, create_vector_index
 
 logger = logging.getLogger(__name__)
 
@@ -93,15 +94,19 @@ def build_index(db_path: Path, chunks: list[Chunk], embedder: Embedder, source_i
 
 
 class ChunkIndex:
-    def __init__(self, chunks: list[Chunk], matrix: np.ndarray, info: dict[str, str]):
+    def __init__(
+        self, chunks: list[Chunk], matrix: np.ndarray, info: dict[str, str], vector_index: str = EXACT
+    ):
         self.chunks = chunks
         self.matrix = matrix
         self.fingerprint = info["fingerprint"]
         self.source_id = info["source_id"]
         self.embedding_model = info["embedding_model"]
+        self._vectors = create_vector_index(vector_index)
+        self._vectors.add(matrix)
 
     @classmethod
-    def load(cls, db_path: Path) -> "ChunkIndex":
+    def load(cls, db_path: Path, vector_index: str = EXACT) -> "ChunkIndex":
         if not db_path.exists():
             raise IndexNotBuiltError(f"No index in {db_path}. Build it with: python -m app.index")
         with closing(sqlite3.connect(db_path)) as connection:
@@ -114,19 +119,22 @@ class ChunkIndex:
             raise IndexNotBuiltError(f"No index in {db_path}. Build it with: python -m app.index")
         chunks = [Chunk(*row[:5]) for row in rows]
         matrix = np.stack([np.frombuffer(row[5], dtype=np.float32) for row in rows])
-        return cls(chunks, matrix, info)
+        return cls(chunks, matrix, info, vector_index)
+
+    def nearest(self, query: np.ndarray, k: int) -> tuple[list[int], list[float]]:
+        """Positions in `chunks` of the `k` most similar chunks, best first, and their scores."""
+        positions, scores = self._vectors.search(query, k)
+        return [int(position) for position in positions], [float(score) for score in scores]
 
     def search(self, query: np.ndarray, k: int) -> list[SearchResult]:
-        scores = cosine_similarity(query, self.matrix)
-        best = np.argsort(-scores, kind="stable")[:k]
-        return [SearchResult(self.chunks[i], float(scores[i])) for i in best]
+        return [SearchResult(self.chunks[i], score) for i, score in zip(*self.nearest(query, k))]
 
 
 def ensure_index(settings: Settings, embedder: Embedder) -> ChunkIndex:
     loader = get_loader(settings)
     chunks = chunk_pages(loader.load_pages())
     build_index(settings.db_path, chunks, embedder, loader.source_id)
-    return ChunkIndex.load(settings.db_path)
+    return ChunkIndex.load(settings.db_path, settings.vector_index)
 
 
 def main(argv: list[str]) -> None:

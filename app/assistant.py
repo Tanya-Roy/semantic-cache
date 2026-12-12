@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 
 from app.answering import Answer, Answerer, create_answerer
-from app.cache import SemanticCache, cache_namespace
+from app.cache import CacheMatch, SemanticCache, cache_namespace
 from app.config import MissingAPIKeyError, Settings
 from app.embeddings import Embedder
 from app.index import ChunkIndex, ensure_index
@@ -27,7 +27,8 @@ class AskResult:
     question: str
     answer: Answer
     cache_hit: bool
-    # Similarity to the closest cached question, whether or not it was close enough.
+    # On a hit: similarity to the cached question whose answer was reused. On a miss: to the
+    # closest cached question, whether or not it was close enough.
     similarity: float | None
     matched_question: str | None
     latency_ms: float
@@ -43,6 +44,8 @@ class AskResult:
     search_attempts: int = 0
     # Citations removed because their quote was not found in the source.
     dropped_citations: int = 0
+    # How many cached questions the second check examined for this question.
+    checks_made: int = 0
 
 
 class Assistant:
@@ -57,8 +60,14 @@ class Assistant:
         request_log: RequestLog | None = None,
         reuse_checker: ReuseChecker | None = None,
         search_attempts: int = 1,
+        cache_embedder: Embedder | None = None,
+        reuse_candidates: int = 1,
     ):
         self.embedder = embedder
+        # Compares questions with cached questions. The search in the docs keeps its own model,
+        # because matching a question to a question and to a passage are different jobs.
+        self.cache_embedder = cache_embedder or embedder
+        self.reuse_candidates = reuse_candidates
         self.index = index
         self.retriever = Retriever(index, max_attempts=search_attempts)
         self.cache = cache
@@ -67,6 +76,11 @@ class Assistant:
         self.top_k = top_k
         self.request_log = request_log
         self.reuse_checker = reuse_checker
+
+    def warm_up(self) -> None:
+        """A model is slow on its first use; this pays for it before the first question."""
+        for embedder in {id(e): e for e in (self.embedder, self.cache_embedder)}.values():
+            embedder.embed(["warm up"])
 
     def ask(self, question: str) -> AskResult:
         question = question.strip()
@@ -120,30 +134,32 @@ class Assistant:
         )
 
     def _answer(self, question: str, started: float) -> AskResult:
-        vector = self.embedder.embed([question])[0]
-        match = self.cache.nearest(vector)
-        similarity = match.similarity if match else None
         spent = _Spent()
+        # The same text as a stored question needs no embedding, no search and no check.
+        repeated = self.cache.exact(question)
+        if repeated is not None:
+            return self._hit(question, CacheMatch(repeated, 1.0), started, spent, check=None, checks_made=0)
+
+        cache_vector = self.cache_embedder.embed([question])[0]
+        matches = self.cache.candidates(cache_vector, self.reuse_candidates)
+        similarity = matches[0].similarity if matches else None
         check = None
-
-        if match and match.similarity >= self.threshold:
+        checks_made = 0
+        for match in matches:
+            if match.similarity < self.threshold:
+                break
+            if self.reuse_checker is None:
+                return self._hit(question, match, started, spent, check=None, checks_made=0)
             check = self._second_check(question, match.entry.question, spent)
-            if check in (None, CHECK_PASSED):
-                return AskResult(
-                    question=question,
-                    answer=match.entry.answer,
-                    cache_hit=True,
-                    similarity=similarity,
-                    matched_question=match.entry.question,
-                    latency_ms=_milliseconds_since(started),
-                    model=match.entry.model,
-                    input_tokens=spent.input_tokens,
-                    output_tokens=spent.output_tokens,
-                    cost_usd=spent.cost_usd,
-                    saved_usd=match.entry.cost_usd - spent.cost_usd,
-                    reuse_check=check,
-                )
+            checks_made += 1
+            if check == CHECK_PASSED:
+                return self._hit(question, match, started, spent, check, checks_made)
+            if check == CHECK_FAILED:
+                # The check itself is not working; asking it about further questions would not help.
+                break
 
+        same_model = self.cache_embedder is self.embedder
+        vector = cache_vector if same_model else self.embedder.embed([question])[0]
         first = final = None
         attempts = 0
         for chunks in self.retriever.batches(question, vector, self.top_k):
@@ -163,7 +179,7 @@ class Assistant:
         final = replace(
             final, input_tokens=spent.input_tokens, output_tokens=spent.output_tokens, cost_usd=spent.cost_usd
         )
-        self.cache.store(question, vector, final)
+        self.cache.store(question, cache_vector, final)
         return AskResult(
             question=question,
             answer=final.answer,
@@ -179,12 +195,30 @@ class Assistant:
             reuse_check=check,
             search_attempts=attempts,
             dropped_citations=final.dropped_citations,
+            checks_made=checks_made,
         )
 
-    def _second_check(self, question: str, cached_question: str, spent: "_Spent") -> str | None:
-        """Asks the reuse checker; returns None when no check is needed."""
-        if self.reuse_checker is None or _same_text(question, cached_question):
-            return None
+    def _hit(
+        self, question: str, match: CacheMatch, started: float, spent: "_Spent", check: str | None,
+        checks_made: int,
+    ) -> AskResult:
+        return AskResult(
+            question=question,
+            answer=match.entry.answer,
+            cache_hit=True,
+            similarity=match.similarity,
+            matched_question=match.entry.question,
+            latency_ms=_milliseconds_since(started),
+            model=match.entry.model,
+            input_tokens=spent.input_tokens,
+            output_tokens=spent.output_tokens,
+            cost_usd=spent.cost_usd,
+            saved_usd=match.entry.cost_usd - spent.cost_usd,
+            reuse_check=check,
+            checks_made=checks_made,
+        )
+
+    def _second_check(self, question: str, cached_question: str, spent: "_Spent") -> str:
         try:
             verdict = self.reuse_checker.check(question, cached_question)
         except Exception as error:
@@ -219,10 +253,6 @@ class _Spent:
             pass
 
 
-def _same_text(first: str, second: str) -> bool:
-    return " ".join(first.split()).casefold() == " ".join(second.split()).casefold()
-
-
 def _milliseconds_since(started: float) -> float:
     return (time.perf_counter() - started) * 1000
 
@@ -231,7 +261,10 @@ def create_assistant(settings: Settings) -> Assistant:
     answerer = create_answerer(settings)
     embedder = Embedder(settings.embedding_model)
     index = ensure_index(settings, embedder)
-    cache = SemanticCache(settings.db_path, cache_namespace(index.fingerprint))
+    cache_model = settings.separate_cache_model
+    cache = SemanticCache(
+        settings.db_path, cache_namespace(index.fingerprint, cache_model), settings.vector_index
+    )
     checker = ReuseChecker(answerer.client, settings.llm_model) if settings.reuse_check else None
     return Assistant(
         embedder,
@@ -243,6 +276,8 @@ def create_assistant(settings: Settings) -> Assistant:
         RequestLog(settings.db_path),
         reuse_checker=checker,
         search_attempts=settings.search_attempts,
+        cache_embedder=Embedder(cache_model) if cache_model else None,
+        reuse_candidates=settings.reuse_candidates,
     )
 
 
@@ -255,7 +290,7 @@ def main(argv: list[str]) -> None:
     except MissingAPIKeyError as error:
         raise SystemExit(str(error))
     # The first embedding is slow because the model warms up; keep that out of the timings.
-    assistant.embedder.embed(["warm up"])
+    assistant.warm_up()
     print(f"Threshold {assistant.threshold}, {len(assistant.cache)} answers in the cache\n")
 
     for question in argv:

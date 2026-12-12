@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from app.answering import Answer, Citation, Generation
-from app.cache import SemanticCache
+from app.cache import SemanticCache, cache_namespace
 
 
 def vector(*numbers) -> np.ndarray:
@@ -107,3 +107,38 @@ def test_clear_removes_only_the_entries_of_this_index(db_path):
     assert cache.nearest(vector(1, 0)) is None
     assert len(SemanticCache(db_path, "docs-v2")) == 0
     assert len(SemanticCache(db_path, "docs-v1")) == 1
+
+
+@pytest.mark.parametrize("kind", ["exact", "hnsw"])
+def test_candidates_are_the_most_similar_questions_best_first(db_path, kind):
+    cache = SemanticCache(db_path, "docs-v1", vector_index=kind)
+    cache.store("about paths", vector(1, 0), make_generation("paths"))
+    cache.store("about queries", vector(0, 1), make_generation("queries"))
+    cache.store("about both", vector(1, 1), make_generation("both"))
+
+    matches = cache.candidates(vector(1, 0.1), 2)
+
+    assert [match.entry.question for match in matches] == ["about paths", "about both"]
+    assert [match.similarity for match in matches] == pytest.approx([0.995, 0.774], abs=1e-3)
+    assert len(cache.candidates(vector(1, 0.1), 10)) == 3
+    # After a restart the index is filled from the database.
+    reopened = SemanticCache(db_path, "docs-v1", vector_index=kind)
+    assert [match.entry.question for match in reopened.candidates(vector(1, 0.1), 2)] == ["about paths", "about both"]
+
+
+def test_the_same_text_is_found_without_a_vector_whatever_its_case_and_spacing(db_path):
+    cache = SemanticCache(db_path, "docs-v1")
+    stored = cache.store("How do I declare a path?", vector(1, 0), make_generation())
+    cache.store("how do i  declare a PATH?", vector(0, 1), make_generation("a later duplicate"))
+
+    assert cache.exact("  how do I declare   a path? ") == stored
+    assert cache.exact("How do I declare a path") is None
+    assert SemanticCache(db_path, "docs-v1").exact("HOW DO I DECLARE A PATH?") == stored
+
+    cache.clear()
+    assert cache.exact("How do I declare a path?") is None
+
+
+def test_answers_are_tied_to_the_model_that_embedded_their_questions():
+    assert cache_namespace("abc") == "abc/answers-v2"
+    assert cache_namespace("abc", "some/model") == "abc/answers-v2/questions-some/model"

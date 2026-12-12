@@ -11,7 +11,7 @@ import numpy as np
 
 from app.answering import ANSWER_VERSION, Answer, Citation, Generation
 from app.config import Settings
-from app.embeddings import cosine_similarity
+from app.vector_index import EXACT, create_vector_index
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cache_entries (
@@ -37,9 +37,16 @@ COLUMNS = (
 )
 
 
-def cache_namespace(index_fingerprint: str) -> str:
-    """What cached answers are tied to: the index they cite, and the rules they were written under."""
-    return f"{index_fingerprint}/answers-v{ANSWER_VERSION}"
+def cache_namespace(index_fingerprint: str, question_model: str | None = None) -> str:
+    """What cached answers are tied to: the index they cite, the rules they were written under,
+    and the model that embedded their questions when it is not the model of the index."""
+    namespace = f"{index_fingerprint}/answers-v{ANSWER_VERSION}"
+    return namespace if question_model is None else f"{namespace}/questions-{question_model}"
+
+
+def normalize_question(question: str) -> str:
+    """Two questions with the same result here are the same text, whatever their case and spacing."""
+    return " ".join(question.split()).casefold()
 
 
 @dataclass(frozen=True)
@@ -70,12 +77,14 @@ class SemanticCache:
     because their embeddings and citations no longer match the index.
     """
 
-    def __init__(self, db_path: Path, index_fingerprint: str):
+    def __init__(self, db_path: Path, index_fingerprint: str, vector_index: str = EXACT):
         self.db_path = db_path
         self.index_fingerprint = index_fingerprint
         self._lock = threading.Lock()
         self._entries: list[CacheEntry] = []
-        self._vectors: list[np.ndarray] = []
+        self._index = create_vector_index(vector_index)
+        # Position of the first entry with each question text, for repeats of the same text.
+        self._by_text: dict[str, int] = {}
         db_path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(db_path)) as connection, connection:
             connection.executescript(SCHEMA)
@@ -87,8 +96,9 @@ class SemanticCache:
                 (index_fingerprint,),
             ).fetchall()
         for row in rows:
-            self._entries.append(_entry_from_row(row))
-            self._vectors.append(np.frombuffer(row[2], dtype=np.float32))
+            self._remember(_entry_from_row(row))
+        if rows:
+            self._index.add(np.stack([np.frombuffer(row[2], dtype=np.float32) for row in rows]))
 
     def __len__(self) -> int:
         return len(self._entries)
@@ -96,13 +106,27 @@ class SemanticCache:
     def entries(self) -> list[CacheEntry]:
         return list(self._entries)
 
-    def nearest(self, vector: np.ndarray) -> CacheMatch | None:
+    def exact(self, question: str) -> CacheEntry | None:
+        """The entry stored for this very text, found without an embedding."""
         with self._lock:
-            if not self._entries:
-                return None
-            scores = cosine_similarity(vector, np.stack(self._vectors))
-            best = int(np.argmax(scores))
-            return CacheMatch(self._entries[best], float(scores[best]))
+            position = self._by_text.get(normalize_question(question))
+            return None if position is None else self._entries[position]
+
+    def candidates(self, vector: np.ndarray, k: int) -> list[CacheMatch]:
+        """The `k` most similar stored questions, best first."""
+        with self._lock:
+            positions, scores = self._index.search(vector, k)
+            return [
+                CacheMatch(self._entries[position], float(score)) for position, score in zip(positions, scores)
+            ]
+
+    def nearest(self, vector: np.ndarray) -> CacheMatch | None:
+        matches = self.candidates(vector, 1)
+        return matches[0] if matches else None
+
+    def _remember(self, entry: CacheEntry) -> None:
+        self._by_text.setdefault(normalize_question(entry.question), len(self._entries))
+        self._entries.append(entry)
 
     def store(self, question: str, vector: np.ndarray, generation: Generation) -> CacheEntry:
         vector = np.asarray(vector, dtype=np.float32)
@@ -141,8 +165,8 @@ class SemanticCache:
                 created_at=created_at,
                 sources=tuple(generation.sources),
             )
-            self._entries.append(entry)
-            self._vectors.append(vector)
+            self._remember(entry)
+            self._index.add(vector)
         return entry
 
     def clear(self) -> int:
@@ -153,7 +177,8 @@ class SemanticCache:
                 )
             removed = len(self._entries)
             self._entries.clear()
-            self._vectors.clear()
+            self._by_text.clear()
+            self._index.clear()
         return removed
 
 
@@ -176,7 +201,8 @@ def main(argv: list[str]) -> None:
 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     settings = Settings.from_env()
-    cache = SemanticCache(settings.db_path, cache_namespace(ChunkIndex.load(settings.db_path).fingerprint))
+    fingerprint = ChunkIndex.load(settings.db_path).fingerprint
+    cache = SemanticCache(settings.db_path, cache_namespace(fingerprint, settings.separate_cache_model))
     if argv == ["clear"]:
         print(f"Removed {cache.clear()} cached answers.")
         return

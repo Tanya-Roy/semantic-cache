@@ -210,7 +210,10 @@ def main(argv: list[str]) -> None:
     model = settings.llm_model
 
     index = ChunkIndex.load(database)
-    cache = SemanticCache(database, cache_namespace(index.fingerprint))
+    cache = SemanticCache(database, cache_namespace(index.fingerprint, settings.separate_cache_model))
+    if not len(cache):
+        # Runs from before the cache had its own embedding model.
+        cache = SemanticCache(database, cache_namespace(index.fingerprint))
     entries = [entry for entry in cache.entries() if entry.answer.supported][: arguments.limit]
     if not entries:
         raise SystemExit(

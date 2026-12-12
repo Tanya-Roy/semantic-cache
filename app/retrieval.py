@@ -6,7 +6,6 @@ from collections.abc import Iterator
 import numpy as np
 
 from app.chunking import Chunk
-from app.embeddings import cosine_similarity
 from app.index import ChunkIndex, embedding_text
 
 TOKEN = re.compile(r"[a-z0-9_]+")
@@ -78,8 +77,7 @@ class Retriever:
         self.keywords = KeywordIndex([embedding_text(chunk) for chunk in index.chunks])
 
     def batches(self, question: str, vector: np.ndarray, k: int) -> Iterator[list[Chunk]]:
-        similarity = cosine_similarity(vector, self.index.matrix)
-        by_meaning = [int(i) for i in np.argsort(-similarity, kind="stable")[:CANDIDATES]]
+        by_meaning, _ = self.index.nearest(vector, CANDIDATES)
         first = by_meaning[:k]
         yield [self.index.chunks[i] for i in first]
 

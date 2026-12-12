@@ -6,6 +6,7 @@ import pytest
 from app.assistant import Assistant
 from app.cache import SemanticCache, cache_namespace
 from app.request_log import RequestLog
+from app.reuse_check import ReuseVerdict
 from fakes import FakeAnswerer, FakeEmbedder, make_index, uncited_reply_error
 from scripts.replay import (
     DryRunAnswerer,
@@ -198,3 +199,24 @@ def test_a_replay_database_is_a_copy_with_an_empty_cache_and_log(tmp_path):
     assert RequestLog(target).stats().requests == 0
     assert len(SemanticCache(source, namespace)) == 1
     assert RequestLog(source).stats().requests == 1
+
+
+def test_the_summary_counts_every_check_that_was_made(tmp_path):
+    class RejectsEverything:
+        def check(self, new_question, cached_question):
+            return ReuseVerdict(False, input_tokens=600, output_tokens=8, cost_usd=0.000064)
+
+    database = tmp_path / "checks.db"
+    assistant = Assistant(
+        FakeEmbedder(), make_index(), SemanticCache(database, "docs-v1"), FakeAnswerer(), threshold=0.75,
+        top_k=4, request_log=RequestLog(database), reuse_checker=RejectsEverything(), reuse_candidates=3,
+    )
+
+    results = run_replay(assistant, QUESTIONS)
+    summary = summarize(results, 0.75)
+
+    # The paraphrase is checked against one cached question, the lookalike against two.
+    assert [result.checks_made for result in results] == [0, 1, 2, 0]
+    assert summary["reuse_checks"] == {"passed": 0, "rejected": 2, "failed": 0}
+    assert summary["checks_made"] == 3
+    assert "0 passed, 2 rejected, 0 failed (3 checks made)" in format_report(summary, dry_run=False)

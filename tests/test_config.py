@@ -8,7 +8,9 @@ from app.config import MissingAPIKeyError, Settings
 def test_defaults_when_environment_is_empty():
     settings = Settings.from_env({})
     assert settings.anthropic_api_key is None
-    assert settings.similarity_threshold == 0.85
+    assert settings.similarity_threshold == 0.80
+    assert settings.embedding_model == "all-MiniLM-L6-v2"
+    assert settings.cache_embedding_model == settings.separate_cache_model == "all-mpnet-base-v2"
     assert settings.top_k == 4
     assert settings.db_path.name == "semantic_cache.db"
     assert settings.docs_source == "fastapi"

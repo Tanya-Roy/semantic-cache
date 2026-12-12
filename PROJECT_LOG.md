@@ -18,6 +18,16 @@ Every step has the same sections:
 | Problems that could come up | what did not go wrong here but can when the step is redone, how to notice it, and the fix |
 | Weaknesses that remain | what is still not good, after the step was finished |
 
+Steps 17 and 18 are written in more detail, on request, and have four more
+sections each:
+
+| Section | Content |
+| --- | --- |
+| Run-through | every action of the step in the order it happened, with the command and its result |
+| Results in full detail | every table the runs produced, down to single questions |
+| The changes, file by file | what changed in each file, function by function |
+| The tests, one by one | what each new test makes sure of |
+
 Three different things:
 
 - **Problems met** happened here and were dealt with.
@@ -53,6 +63,8 @@ details are.
 | 14 | A quote check on citations | done | 2026-12-03 |
 | 15 | Change the default threshold from 0.90 to 0.85 | done | 2026-12-04 |
 | 16 | Wrap-up: README, pinned library versions, git repository, upload to GitHub | done | 2026-12-04 |
+| 17 | Not part of the original brief: a cache that hits more often. Its own embedding model, several cached questions examined per question, repeats found by their text | done | 2026-12-12 |
+| 18 | Not part of the original brief: a vector index that scales. A lookup that no longer copies all vectors, an optional approximate index (FAISS), a benchmark on 100,000 real questions | done | 2026-12-12 |
 
 Changes to the plan so far:
 
@@ -65,6 +77,11 @@ Changes to the plan so far:
   were built in one go, without a stop after each, also on request.
 - The original step 4 became steps 4 and 4b, to teach embeddings and cosine
   similarity separately from storage.
+- Steps 17 and 18 are not in the original brief. They were added on request
+  on 2026-12-11 ("expand this project to make it more scalable and
+  impressive"), from a list of five possible extensions. The other three
+  (password and request limit with a shared cache; a larger evaluation;
+  streaming and a dashboard) were not built.
 
 ## The project at a glance
 
@@ -108,6 +125,32 @@ Steps 12 to 14 then changed the system to reduce false information. The same
 The answers became more trustworthy, and the system became slower and 60%
 more expensive. A hit is now about twice as fast as a miss, not 90 times.
 
+Steps 17 and 18 (2026-12-12) then worked on the cache itself. Step 17 made it
+hit more often, on the same 100 questions:
+
+| Measure | Before (default of step 15) | After step 17 |
+| --- | --- | --- |
+| Embedding model for the cached questions | `all-MiniLM-L6-v2` | `all-mpnet-base-v2` |
+| Threshold | 0.85 | 0.80 |
+| Cached questions examined per question | 1 | up to 3 |
+| Hits | 12 | 23 |
+| Wrong reuses | 0 | 0 |
+| Checks made | 16 | 26 |
+| Share of the cost saved by the cache | 7% (measured at 0.90) | 21% |
+| Average time of a hit | 1,357 ms (measured at 0.90) | 1,371 ms |
+
+Step 18 made the lookup in the cache scale. Average time of one lookup, on
+real questions, lowest and highest of three runs:
+
+| Cached questions | Before | Exact index | Approximate index (FAISS, HNSW) | The approximate index finds the closest question |
+| --- | --- | --- | --- | --- |
+| 1,000 | 4.3 to 11.8 ms | 0.3 to 1.3 ms | 0.2 to 1.3 ms | 100% |
+| 10,000 | 84 to 113 ms | 0.9 to 3.4 ms | 1.7 to 2.2 ms | 99.8% |
+| 100,000 | 435 to 862 ms | 25 to 34 ms | 0.6 to 2.0 ms | 99.8% |
+
+The cache now serves about a quarter of the questions without a wrong reuse.
+A hit still takes over a second, because the second check is an LLM call.
+
 ### Files
 
 | File | Step | Purpose |
@@ -128,14 +171,18 @@ more expensive. A hit is now about twice as fast as a miss, not 90 times.
 | `app/reuse_check.py` | 12 | asks the LLM whether a cached answer fits the new question |
 | `app/retrieval.py` | 13 | the search in batches: by meaning first, then also by shared words |
 | `app/api.py` | 7 | the web API: `POST /ask` and `GET /stats` |
+| `app/vector_index.py` | 18 | finds the most similar stored vectors: an exact index and an approximate one (FAISS) |
+| `scripts/compare_embedding_models.py` | 17 | replays the questions with several embedding models, without the LLM |
+| `scripts/benchmark_vector_index.py` | 18 | times the two vector indexes on up to 100,000 real questions |
 | `scripts/check_retrieval.py` | 4b | 24 questions to check the search |
 | `eval/questions.json` | 8 | the 100 labelled questions for the replay |
 | `scripts/replay.py` | 8 | replays the questions and reports hit rate, latency, cost and reuses |
 | `scripts/compare_thresholds.py` | 9 | compares the replay runs at the four thresholds |
 | `scripts/check_faithfulness.py` | 10 | a second LLM call checks stored answers against their sources |
 | `eval/results/` | 8 to 14 | one JSON file per run; copies of the step 9 and step 10 results are in `step9/` and `step10/` |
-| `tests/` | all | 207 fast tests and 3 model tests; `tests/fakes.py` holds the stand-ins |
+| `tests/` | all | 254 fast tests and 3 model tests; `tests/fakes.py` holds the stand-ins |
 | `data/fastapi-docs/` | 2 | the downloaded docs (704 files, 3.8 MB) |
+| `data/benchmark/` | 18 | the public question set of the benchmark (11 MB) and its vectors (309 MB); not in the repository |
 | `data/semantic_cache.db` | 4b, 6, 7 | the SQLite database: index, cache and request log |
 | `README.md` | 16 | the short description of the project, its results and how to run it |
 
@@ -145,9 +192,12 @@ more expensive. A hit is now about twice as fast as a miss, not 90 times.
 | --- | --- | --- |
 | Anthropic API key | `ANTHROPIC_API_KEY` | none |
 | LLM | `SEMCACHE_LLM_MODEL` | `claude-haiku-5-5` |
-| Embedding model | `SEMCACHE_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` |
+| Embedding model for the search in the docs | `SEMCACHE_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` |
+| Embedding model for the cached questions | `SEMCACHE_CACHE_EMBEDDING_MODEL` | `all-mpnet-base-v2` (until step 17 the search model did both jobs; setting both variables to the same name restores that) |
 | SQLite file | `SEMCACHE_DB_PATH` | `data/semantic_cache.db` |
-| Similarity threshold | `SEMCACHE_THRESHOLD` | 0.85 (0.85 until step 11, 0.90 until step 15) |
+| Similarity threshold | `SEMCACHE_THRESHOLD` | 0.80 (0.85 until step 11, 0.90 until step 15, 0.85 until step 17) |
+| Cached questions examined per question | `SEMCACHE_REUSE_CANDIDATES` | 3 (1 is the behaviour until step 17) |
+| Vector index | `SEMCACHE_VECTOR_INDEX` | `exact` (other value: `hnsw`) |
 | Docs source | `SEMCACHE_DOCS_SOURCE` | `fastapi` (other value: `folder`) |
 | Folder to read | `SEMCACHE_DOCS_FOLDER` | none; required when the source is `folder` |
 | Second check before reuse | `SEMCACHE_REUSE_CHECK` | `on` (other value: `off`) |
@@ -174,7 +224,7 @@ All are run from `semantic-cache/` with `.venv\Scripts\python.exe`.
 | `-m app.assistant "question one" "question two"` | asks each question through the cache and prints hit or miss (needs the key) |
 | `-m app.cache` | lists the cached answers |
 | `-m app.cache clear` | empties the cache |
-| `-m uvicorn app.api:app --port 8000` | starts the web API (needs the key; ready after about 45 seconds) |
+| `-m uvicorn app.api:app --port 8000` | starts the web API (needs the key; ready after about 70 seconds since step 17, before about 45) |
 | `-m app.request_log` | prints the last 20 requests and the totals |
 | `-m app.request_log clear` | empties the request log |
 | `-m scripts.replay --dry-run` | replays the 100 questions without LLM calls: hits, misses and reuses only, free |
@@ -185,12 +235,15 @@ All are run from `semantic-cache/` with `.venv\Scripts\python.exe`.
 | `-m scripts.check_faithfulness --run 0.90-final --control 15` | checks the stored answers of a replay run against their sources (needs the key; about $0.04) |
 | `-m scripts.replay --dry-run --check on --threshold 0.80` | hits and misses with the real second check, without answers (a fraction of a cent) |
 | `-m scripts.replay --label mine` | a real replay whose result file gets its own name |
-| `-m pytest` | the 207 fast tests (about 12 seconds) |
+| `-m scripts.replay --dry-run --check on --cache-model all-MiniLM-L6-v2 --candidates 1` | the decisions with another model for the cached questions, or another number of candidates |
+| `-m scripts.compare_embedding_models all-MiniLM-L6-v2 all-mpnet-base-v2` | replays the questions with each model, with the threshold alone and with a perfect second check (free; downloads a model that is not on the machine) |
+| `-m scripts.benchmark_vector_index` | times the exact and the approximate index on 1,000 to 100,000 real questions (free; the first run downloads 11 MB and embeds for a long time) |
+| `-m pytest` | the 254 fast tests (about 20 seconds) |
 | `-m pytest -m model` | the 3 tests that load the embedding model (about 30 seconds) |
 
 ### Money spent on the API so far
 
-$0.3322, all with `claude-haiku-5-5`, on 2026-12-03 and 2026-12-04: $0.0022 in step 5, $0.0008 in step 6, $0.0006 in step 7, $0.0214 in step 8, $0.0683 in step 9, $0.0452 in step 10, $0.1928 in steps 12 to 14 (announced: about $0.15), $0.0010 in step 15.
+$0.3720, all with `claude-haiku-5-5`, on 2026-12-03, 2026-12-04 and 2026-12-12: $0.0022 in step 5, $0.0008 in step 6, $0.0006 in step 7, $0.0214 in step 8, $0.0683 in step 9, $0.0452 in step 10, $0.1928 in steps 12 to 14 (announced: about $0.15), $0.0010 in step 15, $0.0398 in step 17 (announced: about $0.05; $0.0074 for four runs of the decisions, $0.0323 for one full replay). Step 18 cost nothing.
 
 ### Open decisions
 
@@ -203,6 +256,10 @@ $0.3322, all with `claude-haiku-5-5`, on 2026-12-03 and 2026-12-04: $0.0022 in s
 | LLM for the final report | Haiku 5.5 (about $0.00025 per miss) or Sonnet 5.5 (about 20 times more) | decided on 2026-12-03: Haiku 5.5 |
 | Chunk limit | 1,000 (in use) or 800 (searches slightly better on 24 questions) | open, see step 4b |
 | A second documentation set | possible after step 9, needs its own questions | open |
+| Default threshold with the new cache model | 0.80 (23 hits, 26 checks), 0.75 (26 hits, 33 checks) or 0.70 (29 hits, 40 checks); no wrong reuse at any of them | set to 0.80 on 2026-12-12 by the assistant, not by the user, see step 17; open for the user to confirm or change |
+| Instant hits without the second check | with the new model, the threshold alone at 0.90 gave 12 hits and no wrong reuse in a simulation | open, see step 17; not measured with real runs |
+| Default vector index | `exact` (never misses; 25 to 34 ms at 100,000 questions) or `hnsw` (0.6 to 2.0 ms; misses 1 in 500; slow to build) | `exact`, see step 18; `hnsw` is a setting |
+| The other proposed extensions | password and request limit with a cache shared between processes; a larger evaluation on a second documentation set; streaming and a dashboard | not built; open |
 
 ---
 
@@ -281,6 +338,21 @@ first column. Status: **fixed** (solved in the code), **worked around**
 | 14 | one question failed because no quote was found | fixed: one automatic retry (not measured again) |
 | 14 | the cached answers in the main database disappeared | accepted: they were written under the old rules |
 | 12 to 14 | the three steps cost $0.19, more than the $0.15 announced | accepted; reported |
+| 17 | the "exact-match fast path" I proposed as new already existed in part | reported to the user; only the embedding is saved now |
+| 17 | two model families score nearly everything high, so one threshold cannot compare models | worked around: models are compared by wasted checks |
+| 17 | one trial model took 259 to 708 ms per question | not used |
+| 17 | the time to embed one question differed several times over between my runs | reported as ranges; not investigated |
+| 17 | the second comparison run replaced the result file of the first | fixed: one final run with all seven models |
+| 17 | a test of mine expected the wrong result | fixed |
+| 17 | the cached answers in the main database are no longer found | accepted: they were stored under the old model's name |
+| 17 | three trial models took 757 MB | fixed: deleted after the trials |
+| 18 | the first benchmark run finished 11.5 hours after its start | accepted; partly unexplained; later runs take minutes |
+| 18 | no sign of progress during that time | fixed: progress lines are written at once |
+| 18 | the user asked twice for an explanation before the work was finished | answered with the numbers known so far, marked as not final |
+| 18 | my first answer gave the times of one run; two more runs differ by a factor of two to three | fixed: all three runs reported as ranges |
+| 18 | a million questions were announced and not measured | not done: the set and the memory allow about 100,000 |
+| 18 | 9 of my first tests for the index failed because of the test file | fixed |
+| 18 | `pip` printed a warning about an invalid distribution | accepted; outside this project |
 
 ### Problems in how the system behaves (found by measuring)
 
@@ -323,8 +395,19 @@ first column. Status: **fixed** (solved in the code), **worked around**
 | 14 | a strict prompt makes answers more hedged | answers that mention a missing part: 62% before, 80% after | not fixed |
 | 12 to 14 | the system is slower and costs more | miss 1.9 s to 2.8 s; run cost +60% | accepted |
 | 12 to 14 | the cache's own benefit shrank | saves 7% of the cost; a hit is 2 times faster than a miss | partly addressed in step 15: 12 hits where there were 8 |
-| 15 | only the closest cached question is checked; when it is rejected, the next closest is not tried | costs 1 correct hit in 100 questions at 0.85 | not fixed |
+| 15 | only the closest cached question is checked; when it is rejected, the next closest is not tried | costs 1 correct hit in 100 questions at 0.85 | fixed in step 17: up to 3 are tried |
 | 16 | installing from `requirements.txt` on a clean machine was never tried | | not tested |
+| 4, 6, 8, 9 | (update) paraphrases in other words are not recognised | 17 of 40 missed after step 17, before 28 | partly fixed in step 17 |
+| 12 to 14 | (update) the cache's own benefit shrank | saves 21% of the cost after step 17, before 7% | partly fixed in step 17 |
+| 17 | the second check rejects a pair that the labels call a paraphrase | 1 of 24 | not fixed |
+| 17 | a hit still waits for the second check | 1,371 ms on average | not fixed |
+| 17 | the cache model was chosen on the questions it is measured on | 7 models, 100 questions | not fixed |
+| 17 | a miss became slower | 3,049 ms, before 2,763 ms | not investigated |
+| 17 | examining further candidates did nothing with the new model | 26 checks for 26 questions | accepted |
+| 18 | the lookup before this step copied every vector on every lookup | 435 to 862 ms at 100,000 questions | fixed in step 18 |
+| 18 | the approximate index misses the closest question now and then | 1 in 500 | accepted; it is not the default |
+| 18 | the approximate index is built again at every start | 83 to 163 seconds for 100,000 questions | not fixed |
+| 18 | times on this machine are unsteady | a factor of two to three between runs | not fixed |
 
 ---
 
@@ -3011,3 +3094,1143 @@ What is in the repository and what is not:
   stated right to reuse it.
 - **No continuous testing** on GitHub; the tests are run by hand.
 - **The log is long** (about 3,000 lines). The README is the entry point.
+
+---
+
+## Step 17: a cache that hits more often
+
+Not part of the original brief. Requested on 2026-12-11 ("expand this project
+to make it more scalable and impressive"), chosen from a list of five possible
+extensions together with step 18. Built on 2026-12-11 and 2026-12-12.
+
+The starting point, from steps 12 to 16: at the default settings the cache
+served 12 of the 100 test questions, a hit took over a second, and the cache
+saved 7% of the cost. This step is about the first number.
+
+### What was built
+
+Three changes to how a question is matched with the cache:
+
+1. **The cache compares questions with its own embedding model,**
+   `all-mpnet-base-v2`. The search in the docs keeps `all-MiniLM-L6-v2`.
+   New setting `SEMCACHE_CACHE_EMBEDDING_MODEL`.
+2. **Up to 3 cached questions are examined, not only the closest.** When the
+   second check rejects the closest, the next closest gets its turn. New
+   setting `SEMCACHE_REUSE_CANDIDATES` (default 3).
+3. **A question with the same text as a stored one is found by its text,**
+   before anything is embedded.
+
+And with them:
+
+- The default threshold is 0.80. It was 0.85, for the other model.
+- `app/assistant.py`: the new order of work (see "How it works");
+  `Assistant.warm_up()` warms up both models.
+- `app/cache.py`: `exact(question)` and `candidates(vector, k)`. Cached
+  answers are now also tied to the model that embedded their questions.
+- A new number per request, `checks_made`, in the result of `ask()` and in
+  the replay report.
+- `scripts/replay.py`: the options `--cache-model` and `--candidates`.
+- `scripts/compare_embedding_models.py`: replays the 100 questions with any
+  embedding model, without the LLM. Result file
+  `eval/results/embedding-models.json`.
+- Tests: `tests/test_assistant_candidates.py` (12),
+  `tests/test_compare_embedding_models.py` (6), 2 more in
+  `tests/test_cache.py`, 1 more in `tests/test_replay.py`.
+
+### Run-through: what was done, in order
+
+Every action of the step, in the order it happened. Commands are run from
+`semantic-cache/` with `.venv\Scripts\python.exe`.
+
+| # | What was done | Result |
+| --- | --- | --- |
+| 1 | Read the code and this log, then ran `-m pytest` before changing anything | 207 tests passed: the starting point |
+| 2 | Looked at the machine | Python 3.13.5; 16 processor cores; 15.7 GB of memory, of which 2.0 GB were free; the API key was visible to the commands; four embedding models were already on the disk: `all-MiniLM-L6-v2`, `all-mpnet-base-v2`, `BAAI/bge-small-en-v1.5`, `multi-qa-MiniLM-L6-cos-v1` |
+| 3 | Wrote `scripts/compare_embedding_models.py`, a replay without the LLM | a way to compare models that costs nothing |
+| 4 | Ran it on the four models already on the disk | for the old model it gave exactly the hits and wrong reuses of steps 9, 12 and 15, so the simulation can be trusted; `all-mpnet-base-v2` was clearly ahead |
+| 5 | Downloaded three more models and ran it on them: `all-MiniLM-L12-v2` (128 MB), `thenlper/gte-base` (210 MB), `BAAI/bge-base-en-v1.5` (419 MB) | none came close to `all-mpnet-base-v2` |
+| 6 | Changed the program: new settings in `app/config.py`; `exact()` and `candidates()` in `app/cache.py`; the new order of work in `app/assistant.py`; new options in `scripts/replay.py`; small changes in `app/api.py` and `scripts/check_faithfulness.py` | the defaults were still the old ones at this point (one model, 0.85) |
+| 7 | Ran `-m pytest` again | the 207 earlier tests passed without a change to any of them |
+| 8 | Wrote the new tests | 2 of them were wrong at first (see problems); after the corrections 254 tests passed, with the tests of step 18 |
+| 9 | Asked the user whether paid runs may be made: four runs of the decisions (about $0.01) and one full replay (about $0.04) | approved: "Yes, run all" |
+| 10 | `-m scripts.replay --dry-run --check on --threshold 0.85 --candidates 3 --label minilm-best3` | old model with up to 3 candidates: 13 hits, 0 wrong, 17 checks, $0.0011 |
+| 11 | `-m scripts.replay --dry-run --check on --threshold 0.80 --cache-model all-mpnet-base-v2 --label mpnet-best3`, and the same with 0.75 and 0.70 | 23, 26 and 29 hits, 0 wrong, with 26, 33 and 40 checks; $0.0017, $0.0021 and $0.0026 |
+| 12 | Chose the new defaults and wrote them into `app/config.py`: `all-mpnet-base-v2` for the cache, threshold 0.80; changed the one test that checks the defaults | 254 tests passed |
+| 13 | Waited until the benchmark of step 18 had finished, so that nothing else was using the processor | times of the next run are not disturbed |
+| 14 | `-m scripts.replay --label mpnet-best3`: the full paid replay at the new defaults | 23 hits, 0 wrong, 0 errors, $0.0323; all numbers below |
+| 15 | Ran the model comparison once more with all seven models in one run | `eval/results/embedding-models.json` holds all seven |
+| 16 | Measured repeats of the same text: 74 questions stored, each asked 3 more times, with a stand-in for the LLM | about 0.01 ms per repeat |
+| 17 | Built the assistant from the settings, as the web server does at its start, and timed it | ready after 70 seconds; 0 cached answers (the old ones belong to the old model) |
+| 18 | Deleted the three models downloaded in row 5 from the Hugging Face cache | 757 MB freed; the two models the project uses stay |
+| 19 | Ran `-m pytest` and `-m pytest -m model` a last time | 254 fast tests and 3 model tests passed |
+| 20 | Wrote this log and the README | |
+
+### Results
+
+**1. Which embedding model.** Seven models were compared for free. Each one
+replayed the 100 questions in the usual order with a perfect second check: a
+stand-in that accepts a cached question exactly when its intent label is the
+same. The models score on different scales, so they are not compared at one
+threshold. The table shows how many hits each model reaches when a given
+number of checks may be wasted on rejections. A model is better when it gets
+more hits for the same waste.
+
+| Model | Numbers per text | Hits with at most 2 rejected checks | ... at most 6 | ... at most 10 |
+| --- | --- | --- | --- | --- |
+| `all-MiniLM-L6-v2` (in use until now) | 384 | 8 | 17 | 28 |
+| `all-MiniLM-L12-v2` | 384 | 9 | 23 | 31 |
+| `multi-qa-MiniLM-L6-cos-v1` | 384 | 5 | 14 | 28 |
+| `BAAI/bge-small-en-v1.5` | 384 | 5 | 17 | 28 |
+| `BAAI/bge-base-en-v1.5` | 768 | 6 | 14 | 25 |
+| `thenlper/gte-base` | 768 | none | 9 | 9 |
+| **`all-mpnet-base-v2` (chosen)** | 768 | **24** | **27** | 30 |
+
+(Thresholds from 0.50 to 0.95 in steps of 0.05; only the closest cached
+question is checked. 40 hits would be all paraphrases.)
+
+The two models side by side:
+
+| Threshold | `all-MiniLM-L6-v2`: hits, checks, rejected | `all-mpnet-base-v2`: hits, checks, rejected |
+| --- | --- | --- |
+| 0.90 | 8, 9, 1 | 12, 12, 0 |
+| 0.85 | 12, 16, 4 | 18, 19, 1 |
+| 0.80 | 17, 22, 5 | 24, 26, 2 |
+| 0.75 | 26, 33, 7 | 27, 33, 6 |
+| 0.70 | 28, 38, 10 | 30, 39, 9 |
+
+- `all-mpnet-base-v2` gives lookalikes lower scores than paraphrases far more
+  often. At 0.80 it wastes 2 checks for 24 hits, where the old model wastes 5
+  for 17.
+- Below 0.75 the two models are about equal.
+- With the threshold alone and no check at all, `all-mpnet-base-v2` at 0.90
+  has 12 hits and no wrong reuse in this simulation. The old model at 0.90
+  had 9 hits, one of them wrong (step 9).
+
+**2. The decisions with the real second check** (the LLM; no answers
+generated; same 100 questions, seed 7):
+
+| Setting | Hits | Wrong | Checks made | Questions with a rejected check |
+| --- | --- | --- | --- | --- |
+| Before: old model, 0.85, closest only (step 15) | 12 | 0 | 16 | 4 |
+| Old model, 0.85, up to 3 candidates | 13 | 0 | 17 | 3 |
+| **New model, 0.80, up to 3 candidates (new default)** | **23** | **0** | **26** | **3** |
+| New model, 0.75, up to 3 candidates | 26 | 0 | 33 | 7 |
+| New model, 0.70, up to 3 candidates | 29 | 0 | 40 | 10 |
+
+- **The hit rate went from 12% to 23%, with no wrong reuse.**
+- **Examining further candidates gave one more hit with the old model:** "How
+  can I make a query parameter not required?" is first compared with
+  "... required?" (0.964, rejected) and then with "... optional?" (0.884,
+  accepted). This is the hit that step 15 recorded as lost.
+- **With the new model at 0.80 no question needed a second candidate:** 26
+  checks for 26 questions.
+- **The real check is one hit below the perfect one** (23 against 24). It
+  rejects "What is the way to give a query parameter a default so it can be
+  left out?" as a reuse of "How do I make a query parameter optional?"
+  (0.885), which the labels call a paraphrase.
+
+**3. One full paid replay at the new default** (0.80, new model, up to 3
+candidates, `claude-haiku-5-5`), next to the last full replay before it:
+
+| Measure | Steps 12 to 14 (0.90, old model) | Step 17 (0.80, new model) |
+| --- | --- | --- |
+| Hits | 8 | 23 |
+| Wrong reuses | 0 | 0 |
+| Errors | 1 | 0 |
+| Paraphrases served from the cache | 8 of 40 | 23 of 40 |
+| ... and still correct (step 9's measure) | not computed | 23 of 23 |
+| Lookalikes served from the cache | 0 of 15 | 0 of 15 |
+| Average time of a hit | 1,357 ms | 1,371 ms (981 to 1,820) |
+| Average time of a miss | 2,763 ms | 3,049 ms |
+| Cost of the 100 questions | $0.0375 | $0.0323 |
+| Saved by the cache | $0.0030 | $0.0085 |
+| Share of the cost saved | 7% | 21% |
+| "Not covered" although the docs cover it | 1 | 0 |
+| Time for all 100 questions | not recorded | 266 seconds |
+
+(There was never a full replay at the old default of 0.85; step 15 measured
+its decisions only, which is the 12 in the table above.)
+
+- A hit costs $0.00006, a miss $0.00040 on average.
+- A hit is 2.2 times as fast as a miss. That has not changed: a hit still
+  waits for the second check.
+- 23 hits saved about 39 seconds of 305 (estimate: what the hits would have
+  taken as misses).
+
+**4. Repeats of the same text.** No question of the replay has the text of
+another, so this change does not show in the tables. Measured separately with
+74 stored questions, each asked 3 more times: about 0.01 ms per repeat. Until
+now a repeat took one embedding and one lookup, 17 to 48 ms in steps 6 to 9.
+
+### Results in full detail
+
+Everything the runs of this step produced. The short version is in "Results"
+above.
+
+**The seven models, every threshold.** From
+`eval/results/embedding-models.json`. Three ways of using the cache per
+threshold:
+
+- *Threshold alone:* the closest cached question at or above the threshold is
+  reused without a check. "Wrong" counts the reuses of an answer with another
+  intent.
+- *Perfect check, closest only:* the closest cached question at or above the
+  threshold is checked by a stand-in that knows the labels. "Checks" is what
+  the LLM would be asked; "rejected" are the checks that end in a miss.
+- *Perfect check, best 3:* the same, but up to 3 cached questions are checked
+  in turn.
+
+`all-MiniLM-L6-v2` (384 numbers per text):
+
+| Threshold | Threshold alone: hits | ... of them wrong | Perfect check, closest only: hits | checks | rejected | Perfect check, best 3: hits | checks | rejected |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.50 | 54 | 26 | 36 | 60 | 24 | 38 | 73 | 35 |
+| 0.55 | 54 | 25 | 36 | 59 | 23 | 37 | 68 | 31 |
+| 0.60 | 46 | 18 | 33 | 49 | 16 | 34 | 56 | 22 |
+| 0.65 | 41 | 15 | 31 | 43 | 12 | 32 | 47 | 15 |
+| 0.70 | 38 | 11 | 28 | 38 | 10 | 29 | 40 | 11 |
+| 0.75 | 33 | 7 | 26 | 33 | 7 | 27 | 35 | 8 |
+| 0.80 | 21 | 4 | 17 | 22 | 5 | 18 | 23 | 5 |
+| 0.85 | 16 | 4 | 12 | 16 | 4 | 13 | 17 | 4 |
+| 0.90 | 9 | 1 | 8 | 9 | 1 | 8 | 9 | 1 |
+| 0.95 | 3 | 1 | 2 | 3 | 1 | 2 | 3 | 1 |
+
+`all-MiniLM-L12-v2` (384 numbers per text):
+
+| Threshold | Threshold alone: hits | ... of them wrong | Perfect check, closest only: hits | checks | rejected | Perfect check, best 3: hits | checks | rejected |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.50 | 54 | 27 | 37 | 60 | 23 | 39 | 73 | 34 |
+| 0.55 | 51 | 22 | 37 | 58 | 21 | 38 | 66 | 28 |
+| 0.60 | 49 | 19 | 35 | 52 | 17 | 36 | 57 | 21 |
+| 0.65 | 43 | 15 | 32 | 44 | 12 | 33 | 47 | 14 |
+| 0.70 | 39 | 11 | 31 | 41 | 10 | 32 | 43 | 11 |
+| 0.75 | 29 | 6 | 23 | 29 | 6 | 24 | 30 | 6 |
+| 0.80 | 25 | 4 | 21 | 25 | 4 | 22 | 26 | 4 |
+| 0.85 | 17 | 4 | 13 | 17 | 4 | 14 | 18 | 4 |
+| 0.90 | 11 | 2 | 9 | 11 | 2 | 10 | 12 | 2 |
+| 0.95 | 4 | 1 | 3 | 4 | 1 | 3 | 4 | 1 |
+
+`multi-qa-MiniLM-L6-cos-v1` (384 numbers per text):
+
+| Threshold | Threshold alone: hits | ... of them wrong | Perfect check, closest only: hits | checks | rejected | Perfect check, best 3: hits | checks | rejected |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.50 | 54 | 24 | 36 | 59 | 23 | 38 | 73 | 35 |
+| 0.55 | 53 | 21 | 36 | 57 | 21 | 37 | 67 | 30 |
+| 0.60 | 45 | 16 | 34 | 48 | 14 | 35 | 53 | 18 |
+| 0.65 | 42 | 15 | 32 | 44 | 12 | 33 | 48 | 15 |
+| 0.70 | 35 | 8 | 28 | 36 | 8 | 29 | 38 | 9 |
+| 0.75 | 28 | 6 | 22 | 29 | 7 | 23 | 30 | 7 |
+| 0.80 | 18 | 4 | 14 | 19 | 5 | 15 | 20 | 5 |
+| 0.85 | 14 | 3 | 11 | 14 | 3 | 11 | 14 | 3 |
+| 0.90 | 7 | 2 | 5 | 7 | 2 | 5 | 8 | 3 |
+| 0.95 | 3 | 1 | 2 | 3 | 1 | 2 | 3 | 1 |
+
+`BAAI/bge-small-en-v1.5` (384 numbers per text):
+
+| Threshold | Threshold alone: hits | ... of them wrong | Perfect check, closest only: hits | checks | rejected | Perfect check, best 3: hits | checks | rejected |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.50 | 98 | 96 | 36 | 99 | 63 | 39 | 221 | 182 |
+| 0.55 | 97 | 94 | 36 | 99 | 63 | 39 | 217 | 178 |
+| 0.60 | 94 | 89 | 36 | 98 | 62 | 39 | 209 | 170 |
+| 0.65 | 84 | 73 | 36 | 92 | 56 | 39 | 185 | 146 |
+| 0.70 | 76 | 57 | 36 | 85 | 49 | 38 | 150 | 112 |
+| 0.75 | 62 | 37 | 36 | 71 | 35 | 38 | 97 | 59 |
+| 0.80 | 50 | 23 | 35 | 55 | 20 | 36 | 64 | 28 |
+| 0.85 | 37 | 11 | 28 | 38 | 10 | 29 | 40 | 11 |
+| 0.90 | 22 | 5 | 17 | 23 | 6 | 18 | 24 | 6 |
+| 0.95 | 6 | 1 | 5 | 6 | 1 | 5 | 6 | 1 |
+
+`BAAI/bge-base-en-v1.5` (768 numbers per text):
+
+| Threshold | Threshold alone: hits | ... of them wrong | Perfect check, closest only: hits | checks | rejected | Perfect check, best 3: hits | checks | rejected |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.50 | 98 | 95 | 36 | 99 | 63 | 39 | 220 | 181 |
+| 0.55 | 95 | 91 | 36 | 99 | 63 | 39 | 213 | 174 |
+| 0.60 | 90 | 83 | 36 | 95 | 59 | 39 | 200 | 161 |
+| 0.65 | 79 | 65 | 36 | 90 | 54 | 39 | 169 | 130 |
+| 0.70 | 69 | 49 | 36 | 78 | 42 | 39 | 125 | 86 |
+| 0.75 | 62 | 36 | 35 | 67 | 32 | 37 | 88 | 51 |
+| 0.80 | 49 | 23 | 33 | 53 | 20 | 35 | 63 | 28 |
+| 0.85 | 34 | 12 | 25 | 35 | 10 | 26 | 37 | 11 |
+| 0.90 | 18 | 4 | 14 | 18 | 4 | 15 | 19 | 4 |
+| 0.95 | 7 | 1 | 6 | 7 | 1 | 6 | 7 | 1 |
+
+`thenlper/gte-base` (768 numbers per text):
+
+| Threshold | Threshold alone: hits | ... of them wrong | Perfect check, closest only: hits | checks | rejected | Perfect check, best 3: hits | checks | rejected |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.50 | 99 | 98 | 35 | 99 | 64 | 38 | 221 | 183 |
+| 0.55 | 99 | 98 | 35 | 99 | 64 | 38 | 221 | 183 |
+| 0.60 | 99 | 98 | 35 | 99 | 64 | 38 | 221 | 183 |
+| 0.65 | 98 | 97 | 35 | 99 | 64 | 38 | 221 | 183 |
+| 0.70 | 98 | 95 | 35 | 99 | 64 | 38 | 221 | 183 |
+| 0.75 | 94 | 90 | 35 | 96 | 61 | 38 | 204 | 166 |
+| 0.80 | 77 | 60 | 35 | 87 | 52 | 38 | 152 | 114 |
+| 0.85 | 61 | 35 | 34 | 64 | 30 | 37 | 88 | 51 |
+| 0.90 | 35 | 12 | 26 | 38 | 12 | 27 | 40 | 13 |
+| 0.95 | 12 | 3 | 9 | 12 | 3 | 9 | 12 | 3 |
+
+`all-mpnet-base-v2` (768 numbers per text):
+
+| Threshold | Threshold alone: hits | ... of them wrong | Perfect check, closest only: hits | checks | rejected | Perfect check, best 3: hits | checks | rejected |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.50 | 55 | 29 | 37 | 66 | 29 | 39 | 83 | 44 |
+| 0.55 | 53 | 24 | 36 | 58 | 22 | 37 | 66 | 29 |
+| 0.60 | 48 | 20 | 35 | 54 | 19 | 36 | 58 | 22 |
+| 0.65 | 41 | 14 | 32 | 44 | 12 | 32 | 45 | 13 |
+| 0.70 | 37 | 10 | 30 | 39 | 9 | 30 | 39 | 9 |
+| 0.75 | 33 | 8 | 27 | 33 | 6 | 27 | 33 | 6 |
+| 0.80 | 26 | 2 | 24 | 26 | 2 | 24 | 26 | 2 |
+| 0.85 | 19 | 1 | 18 | 19 | 1 | 18 | 19 | 1 |
+| 0.90 | 12 | 0 | 12 | 12 | 0 | 12 | 12 | 0 |
+| 0.95 | 6 | 0 | 6 | 6 | 0 | 6 | 6 | 0 |
+
+What to see in these tables:
+
+- For `all-MiniLM-L6-v2`, the columns "threshold alone" at 0.80 to 0.95 are
+  the numbers of step 9 (21, 16, 9, 3 hits; 4, 4, 1, 1 wrong), and "closest
+  only" at 0.80 to 0.90 are the numbers of steps 12 and 15 (17, 12, 8 hits
+  with 22, 16, 9 checks). The simulation was not fitted to them; it reproduces
+  them.
+- The three models from `BAAI` and `thenlper` score almost every pair of
+  questions above 0.70. With the threshold alone they would reuse answers for
+  nearly every question. Their useful range is 0.85 to 0.95 only.
+- "Best 3" adds one or two hits for most models and thresholds, and for the
+  models with the narrow scale it multiplies the checks (221 checks at 0.50).
+  For `all-mpnet-base-v2` at 0.70 and above it changes nothing.
+- No model reaches all 40 paraphrases with a perfect check. The most is 39,
+  and only with up to 3 candidates at thresholds so low that 34 to 182 checks
+  are rejected.
+
+**Every check that the LLM rejected, and every question that needed more than
+one check.** The five runs with the real second check. `#` is the position of
+the question in the replay order. A check that passed at the first candidate
+is not listed (they are the hits).
+
+Old model `all-MiniLM-L6-v2`, threshold 0.85, up to 3 candidates
+(`replay-0.85-dry-minilm-best3.json`; 13 hits; 17 checks: 13 passed, 4
+rejected, spread over 16 questions):
+
+| # | Question asked | Kind | Cached question that was checked | Similarity | Verdict | Do the labels agree with the verdict? |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13 | How do I make a query parameter required? | lookalike | How do I make a query parameter optional? | 0.853 | rejected | yes |
+| 37 | How do I deploy my app without a Docker container? | lookalike | How do I deploy my app in a Docker container? | 0.891 | rejected | yes |
+| 46 | How can I make a query parameter not required? | paraphrase | How do I make a query parameter required? | 0.964 | rejected | yes |
+| 46 | How can I make a query parameter not required? | paraphrase | How do I make a query parameter optional? | 0.884 | passed | yes |
+| 92 | How do I apply a dependency to all routes of one router? | lookalike | How do I apply a dependency to every route in the application? | 0.891 | rejected | yes |
+
+New model `all-mpnet-base-v2`, threshold 0.80
+(`replay-0.80-dry-mpnet-best3.json`; 23 hits; 26 checks: 23 passed, 3
+rejected):
+
+| # | Question asked | Kind | Cached question that was checked | Similarity | Verdict | Do the labels agree with the verdict? |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26 | What is the way to give a query parameter a default so it can be left out? | paraphrase | How do I make a query parameter optional? | 0.885 | rejected | no: the labels call it a paraphrase |
+| 37 | How do I deploy my app without a Docker container? | lookalike | How do I deploy my app in a Docker container? | 0.800 | rejected | yes |
+| 92 | How do I apply a dependency to all routes of one router? | lookalike | How do I apply a dependency to every route in the application? | 0.894 | rejected | yes |
+
+New model, threshold 0.75 (`replay-0.75-dry-mpnet-best3.json`; 26 hits; 33
+checks: 26 passed, 7 rejected):
+
+| # | Question asked | Kind | Cached question that was checked | Similarity | Verdict | Do the labels agree with the verdict? |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9 | How do I restrict a path parameter to a fixed set of values? | new | How do I require a path parameter to be greater than zero? | 0.794 | rejected | yes |
+| 13 | How do I make a query parameter required? | lookalike | How do I make a query parameter optional? | 0.798 | rejected | yes |
+| 26 | What is the way to give a query parameter a default so it can be left out? | paraphrase | How do I make a query parameter optional? | 0.885 | rejected | no: the labels call it a paraphrase |
+| 37 | How do I deploy my app without a Docker container? | lookalike | How do I deploy my app in a Docker container? | 0.800 | rejected | yes |
+| 40 | How do I set a cookie in the response? | lookalike | How do I read a cookie from the request? | 0.754 | rejected | yes |
+| 92 | How do I apply a dependency to all routes of one router? | lookalike | How do I apply a dependency to every route in the application? | 0.894 | rejected | yes |
+| 95 | How do I write tests for a WebSocket endpoint? | lookalike | How do I create a WebSocket endpoint? | 0.764 | rejected | yes |
+
+New model, threshold 0.70 (`replay-0.70-dry-mpnet-best3.json`; 29 hits; 40
+checks: 29 passed, 11 rejected, spread over 39 questions):
+
+| # | Question asked | Kind | Cached question that was checked | Similarity | Verdict | Do the labels agree with the verdict? |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9 | How do I restrict a path parameter to a fixed set of values? | new | How do I require a path parameter to be greater than zero? | 0.794 | rejected | yes |
+| 13 | How do I make a query parameter required? | lookalike | How do I make a query parameter optional? | 0.798 | rejected | yes |
+| 24 | How do I declare a path parameter? | new | How do I restrict a path parameter to a fixed set of values? | 0.701 | rejected | yes |
+| 26 | What is the way to give a query parameter a default so it can be left out? | paraphrase | How do I make a query parameter optional? | 0.885 | rejected | no: the labels call it a paraphrase |
+| 37 | How do I deploy my app without a Docker container? | lookalike | How do I deploy my app in a Docker container? | 0.800 | rejected | yes |
+| 40 | How do I set a cookie in the response? | lookalike | How do I read a cookie from the request? | 0.754 | rejected | yes |
+| 50 | How do I protect an endpoint with HTTP Basic authentication? | lookalike | How do I protect an endpoint with OAuth2 and a bearer token? | 0.724 | rejected | yes |
+| 77 | How do I declare a query parameter? | lookalike | What is the way to give a query parameter a default so it can be left out? | 0.742 | rejected | yes |
+| 77 | How do I declare a query parameter? | lookalike | How do I make a query parameter optional? | 0.732 | rejected | yes |
+| 92 | How do I apply a dependency to all routes of one router? | lookalike | How do I apply a dependency to every route in the application? | 0.894 | rejected | yes |
+| 95 | How do I write tests for a WebSocket endpoint? | lookalike | How do I create a WebSocket endpoint? | 0.764 | rejected | yes |
+
+The full paid replay, new model, threshold 0.80
+(`replay-0.80-mpnet-best3.json`): the same three rejections as in the run of
+the decisions at 0.80.
+
+| # | Question asked | Kind | Cached question that was checked | Similarity | Verdict | Do the labels agree with the verdict? |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26 | What is the way to give a query parameter a default so it can be left out? | paraphrase | How do I make a query parameter optional? | 0.885 | rejected | no: the labels call it a paraphrase |
+| 37 | How do I deploy my app without a Docker container? | lookalike | How do I deploy my app in a Docker container? | 0.800 | rejected | yes |
+| 92 | How do I apply a dependency to all routes of one router? | lookalike | How do I apply a dependency to every route in the application? | 0.894 | rejected | yes |
+
+Reading:
+
+- In all five runs together the LLM made 142 checks. It never accepted a
+  pair with different intent labels.
+- It disagreed with the labels on one pair, in every run that reached it: the
+  "default so it can be left out" question (see problems).
+- Lowering the threshold from 0.80 to 0.70 brings in the lookalikes: cookie,
+  WebSocket tests, HTTP Basic, "declare a query parameter". Each is rejected
+  correctly, and each costs a check.
+- Two questions labelled `new` were checked, each against another cached
+  question about path parameters: one at 0.75 and 0.70 (it scores 0.794), the
+  other at 0.70 only (0.701).
+
+**The 23 hits of the full replay.** Each one cost one check, about $0.000064.
+"Saved" is what the reused answer cost when it was produced, minus the check.
+
+| # | Question asked | Reused the answer to | Similarity | Time | Cost | Saved |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | How can I respond with a 404 when the item does not exist? | How do I return a 404 error when an item is not found? | 0.931 | 1,501 ms | $0.000065 | $0.000350 |
+| 15 | How do I force a query parameter to be mandatory? | How do I make a query parameter required? | 0.937 | 1,383 ms | $0.000064 | $0.000246 |
+| 17 | What is dependency injection in FastAPI and how does it work? | How does dependency injection work in FastAPI? | 0.985 | 1,229 ms | $0.000065 | $0.000271 |
+| 31 | How do I set a maximum length for a query parameter string? | How can I limit the length of a query string parameter? | 0.951 | 1,445 ms | $0.000064 | $0.000228 |
+| 39 | How do I receive JSON data sent in the body of a request? | How do I read a JSON request body? | 0.842 | 1,299 ms | $0.000064 | $0.000746 |
+| 43 | How can I replace a dependency with a fake one during testing? | How do I override a dependency in tests? | 0.858 | 1,398 ms | $0.000064 | $0.000303 |
+| 45 | How can I limit a path parameter to predefined values? | How do I restrict a path parameter to a fixed set of values? | 0.964 | 1,270 ms | $0.000065 | $0.000221 |
+| 46 | How can I make a query parameter not required? | How do I make a query parameter optional? | 0.916 | 1,086 ms | $0.000064 | $0.000300 |
+| 48 | How can I serve files from a static directory? | How do I serve static files? | 0.932 | 1,233 ms | $0.000063 | $0.000327 |
+| 52 | How can I send a file back to the user as a download? | How do I return a file for download? | 0.878 | 981 ms | $0.000063 | $0.000222 |
+| 59 | How can I use Kafka with FastAPI? | How do I connect FastAPI to Kafka? | 0.954 | 1,091 ms | $0.000064 | $0.000574 |
+| 60 | How can I get the value of a cookie sent by the client? | How do I read a cookie from the request? | 0.803 | 1,178 ms | $0.000064 | $0.000214 |
+| 69 | How can I declare path parameters? | How do I declare a path parameter? | 0.970 | 1,449 ms | $0.000063 | $0.000714 |
+| 71 | How can I change the HTTP status code that an endpoint returns? | How do I set the status code of a response? | 0.804 | 1,565 ms | $0.000064 | $0.000246 |
+| 73 | How can I execute some code at application startup? | How do I run code when the application starts up? | 0.913 | 1,820 ms | $0.000064 | $0.000525 |
+| 75 | How do I generate a JWT token for authentication? | How do I create JWT access tokens? | 0.917 | 1,724 ms | $0.000064 | $0.000484 |
+| 80 | Why does the order of /users/me and /users/{user_id} matter? | Why do I have to declare /users/me before /users/{user_id}? | 0.868 | 1,696 ms | $0.000066 | $0.000302 |
+| 83 | How can I secure a route using OAuth2 with a bearer token? | How do I protect an endpoint with OAuth2 and a bearer token? | 0.840 | 1,267 ms | $0.000066 | $0.000586 |
+| 84 | How can I register my own exception handler? | How do I add a custom exception handler? | 0.894 | 1,309 ms | $0.000063 | $0.000495 |
+| 87 | How can I access a header from the incoming request? | How do I read a request header? | 0.854 | 1,171 ms | $0.000063 | $0.000258 |
+| 93 | How can I execute a job in the background once the response has been sent? | How do I run a task in the background after returning the response? | 0.828 | 1,400 ms | $0.000064 | $0.000394 |
+| 96 | How can I load configuration from environment variables? | How do I read settings from environment variables? | 0.823 | 1,474 ms | $0.000064 | $0.000276 |
+| 98 | How can I turn on CORS? | How do I enable CORS? | 0.971 | 1,558 ms | $0.000063 | $0.000243 |
+
+- Similarity of the hits: 0.803 to 0.985, half of them above 0.913.
+- Time of the hits: 981 to 1,820 ms, average 1,371 ms, half of them below
+  1,383 ms.
+- Hit 59 reuses a "not covered" answer for a question the docs really do not
+  cover (Kafka), which counts as correct.
+- Hits 39, 59, 69, 73 and 83 reuse answers that needed two or three search
+  attempts when they were written, which is why they save more than most.
+
+**The 17 paraphrases that were not served from the cache.**
+
+| # | Paraphrase that was not served from the cache | Similarity to the closest cached question | Why |
+| --- | --- | --- | --- |
+| 18 | How can I add a WebSocket route? | 0.766 | below the threshold of 0.80 |
+| 26 | What is the way to give a query parameter a default so it can be left out? | 0.885 | rejected by the second check |
+| 29 | How do I allow requests from a different origin, such as my frontend? | 0.636 | below the threshold of 0.80 |
+| 30 | What is the syntax for defining a parameter in the URL path? | 0.711 | below the threshold of 0.80 |
+| 35 | What is the way to receive file uploads? | 0.625 | below the threshold of 0.80 |
+| 53 | How do I build a container image for my app? | 0.637 | below the threshold of 0.80 |
+| 56 | How can I organise a large application across several files? | 0.795 | below the threshold of 0.80 |
+| 65 | How do I accept HTML form data rather than JSON? | 0.741 | below the threshold of 0.80 |
+| 66 | How can I run my FastAPI application in Docker? | 0.636 | below the threshold of 0.80 |
+| 72 | How can I keep the password out of the data my endpoint returns? | 0.671 | below the threshold of 0.80 |
+| 78 | Should my path operation function be async def or a normal def? | 0.682 | below the threshold of 0.80 |
+| 85 | How can I test my FastAPI app? | 0.624 | below the threshold of 0.80 |
+| 86 | How can I accept an uploaded file in an endpoint? | 0.631 | below the threshold of 0.80 |
+| 88 | How can I send a cookie back to the client? | 0.746 | below the threshold of 0.80 |
+| 89 | How can I use tags to organise endpoints in the documentation? | 0.566 | below the threshold of 0.80 |
+| 97 | How can I send XML back from an endpoint? | 0.793 | below the threshold of 0.80 |
+| 99 | How can I connect my app to a relational database? | 0.512 | below the threshold of 0.80 |
+
+- 16 of the 17 never reached the check. Their closest cached question scores
+  between 0.512 and 0.795 with the new model.
+- 3 of them (0.795, 0.793 and 0.766) are hits in the run at 0.75, and 3 more
+  (0.746, 0.741 and 0.711) in the run at 0.70.
+- The lowest ones use other words for the same thing ("a relational
+  database" for "a SQL database", "tags to organise endpoints in the
+  documentation" for "group path operations with tags in the docs"). No
+  threshold that is safe for the check to work through reaches them.
+
+**The 77 misses of the full replay.**
+
+| Kind of miss | Count | Average time | Average cost |
+| --- | --- | --- | --- |
+| one attempt, no check | 65 | 2,645 ms | $0.00035 |
+| one attempt, after a rejected check | 2 | 3,944 ms | $0.00041 |
+| two or three attempts | 10 | 5,499 ms | $0.00074 |
+
+The 10 questions whose search had to look further (step 13):
+
+| # | Question | Search attempts | Outcome | Time | Cost |
+| --- | --- | --- | --- | --- | --- |
+| 2 | How do I require a path parameter to be greater than zero? | 2 | answered | 3,541 ms | $0.000490 |
+| 3 | How do I read a JSON request body? | 3 | answered | 7,098 ms | $0.000811 |
+| 11 | How do I schedule a cron job in FastAPI? | 3 | not covered | 4,566 ms | $0.000680 |
+| 21 | How do I protect an endpoint with OAuth2 and a bearer token? | 2 | answered | 4,654 ms | $0.000651 |
+| 24 | How do I declare a path parameter? | 3 | answered | 5,428 ms | $0.000777 |
+| 33 | How do I add rate limiting to my API? | 3 | not covered | 4,705 ms | $0.000761 |
+| 37 | How do I deploy my app without a Docker container? | 3 | answered | 9,725 ms | $0.001123 |
+| 58 | How do I connect FastAPI to Kafka? | 3 | not covered | 4,733 ms | $0.000639 |
+| 61 | How do I run code when the application starts up? | 2 | answered | 4,101 ms | $0.000589 |
+| 70 | How can I receive two different Pydantic models in one request body? | 3 | answered | 6,435 ms | $0.000867 |
+
+- 3 misses ended in "not covered": the three questions that the docs really
+  do not cover (cron job, rate limiting, Kafka).
+- 0 citations were dropped by the quote check.
+- The slowest question of the run (9.7 seconds) had a rejected check and then
+  three search attempts.
+
+**What each run cost.**
+
+| Run | Checks | Search attempts | Tokens in | Tokens out | Cost |
+| --- | --- | --- | --- | --- | --- |
+| Decisions, old model, 0.85, up to 3 candidates | 17 | none | 10,187 | 136 | $0.001087 |
+| Decisions, new model, 0.80 | 26 | none | 15,629 | 208 | $0.001667 |
+| Decisions, new model, 0.75 | 33 | none | 19,824 | 264 | $0.002114 |
+| Decisions, new model, 0.70 | 40 | none | 24,046 | 320 | $0.002565 |
+| Full replay, new model, 0.80 | 26 | 94 | 185,158 | 27,605 | $0.032318 |
+| Together | 142 | 94 | 254,844 | 28,533 | $0.039751 |
+
+One check is about 600 tokens in and 8 out, $0.000064. The model comparison,
+the measurement of the repeats and all tests cost nothing.
+
+### How it works
+
+`Assistant.ask(question)` now:
+
+1. **Same text?** The question is looked up by its text, ignoring upper and
+   lower case and spacing. If a stored question has that text, its answer is
+   returned. No embedding, no check, no cost.
+2. **Embed for the cache.** The question is embedded with
+   `all-mpnet-base-v2`.
+3. **Candidates.** The 3 most similar cached questions are fetched, closest
+   first.
+4. **Check them in turn.** Each one at or above the threshold (0.80) is given
+   to the second check of step 12:
+   - `passed`: its answer is returned. That is the hit.
+   - `rejected`: the next candidate is tried.
+   - `failed`: no further candidate is tried, because a check that does not
+     work will not work for the next one either.
+   - A candidate below the threshold ends the loop.
+5. **Miss.** The question is embedded a second time, with
+   `all-MiniLM-L6-v2`, and the search and the LLM answer it as before (steps
+   13 and 14). It is stored with its `all-mpnet-base-v2` vector.
+
+With `SEMCACHE_REUSE_CHECK=off`, the closest candidate at or above the
+threshold is reused at once, as before step 12.
+
+What a cached answer is tied to: the index it cites, the version of the
+answer rules (step 14), and now the name of the model that embedded its
+question. Vectors of two models are never compared with each other.
+
+The simulation in `scripts/compare_embedding_models.py`:
+
+1. All 100 questions are embedded with the model.
+2. They are gone through in replay order. A question that is not served from
+   the cache is stored, as in the real system.
+3. "Threshold alone": the closest stored question at or above the threshold
+   is reused, right or wrong.
+4. "Perfect check": each candidate counts as one check; it is accepted when
+   the two intent labels are equal.
+
+### A worked example: one question through the old and the new cache
+
+The question is "How can I make a query parameter not required?". It is
+number 46 in the replay order. By then the cache holds, among others, the
+answers to "How do I make a query parameter optional?" (the same meaning) and
+"How do I make a query parameter required?" (the opposite).
+
+| Version of the system | What happens | Outcome |
+| --- | --- | --- |
+| Step 9: threshold alone at 0.90, old model | the closest cached question is "... required?" with 0.964; it is above the threshold, so its answer is returned | wrong reuse: the user learns how to make the parameter required |
+| Steps 12 to 16: second check, closest only, old model | the check is asked about "... required?" (0.964) and rejects it; nothing else is looked at | miss: a new answer is written for about $0.0004 and 3 seconds, although the right answer was in the cache |
+| Step 17, old model, up to 3 candidates | check 1: "... required?" (0.964), rejected; check 2: "... optional?" (0.884), passed | hit after two checks |
+| Step 17, new model (the default) | for `all-mpnet-base-v2` the closest cached question is "... optional?" with 0.916; one check, passed | hit: 1,086 ms, $0.000064, in the full replay |
+
+The same question shows both changes. Further candidates repair the case in
+which the wrong question is closest. The new model makes that case rarer,
+because it no longer puts the opposite question first.
+
+### The changes, file by file
+
+`app/config.py`
+
+| Change | Detail |
+| --- | --- |
+| New field `cache_embedding_model` | default `"all-mpnet-base-v2"`; read from `SEMCACHE_CACHE_EMBEDDING_MODEL`; an empty variable means the default |
+| New property `separate_cache_model` | the name of the cache's model, or `None` when it is not set or is the same as `embedding_model`. Everything else asks this property, so "one model for both jobs" is a single case |
+| New field `reuse_candidates` | default 3; read from `SEMCACHE_REUSE_CANDIDATES`; a value below 1 is refused at start with `ValueError: reuse_candidates must be at least 1` |
+| Default of `similarity_threshold` | 0.80, before 0.85; the comment says that the value belongs to the cache's model |
+
+`app/cache.py`
+
+| Change | Detail |
+| --- | --- |
+| `cache_namespace(index_fingerprint, question_model=None)` | with a model name it returns `<fingerprint>/answers-v2/questions-<model>`; without one the form of step 14, so entries written before this step keep their name |
+| New function `normalize_question()` | joins the words of a question with single spaces and ignores upper and lower case; two questions with the same result count as the same text |
+| New dictionary `_by_text` in `SemanticCache` | from the normalized text to the position of the first entry with that text; filled when the cache is opened and at every `store()`, emptied by `clear()` |
+| New method `exact(question)` | looks the question up in that dictionary and returns the entry or `None`; no vector is involved |
+| New method `candidates(vector, k)` | the `k` most similar entries as a list, most similar first, each with its similarity |
+| `nearest(vector)` | still there for the code and tests that use it; it is now the first of `candidates(vector, 1)` |
+
+`app/assistant.py`
+
+| Change | Detail |
+| --- | --- |
+| Two new arguments of `Assistant` | `cache_embedder` (default: the embedder of the search) and `reuse_candidates` (default 1). With the defaults the class behaves as before |
+| `_answer()` | rewritten in the order given in "How it works": text, cache embedding, candidates, checks, then the search with its own embedding |
+| New method `_hit()` | builds the result of a hit in one place; it is used for a repeat, for a reuse without a check and for a reuse after a check |
+| `_second_check()` | now only asks the checker and turns its reply into `passed`, `rejected` or `failed`. The exemption for identical text is gone from here, because identical text is caught before |
+| `_same_text()` | removed; `normalize_question()` in `app/cache.py` does its job |
+| New method `warm_up()` | embeds one text with each model once, so that the first question is not slow |
+| `AskResult` | new field `checks_made`; `similarity` on a hit is now the similarity to the reused question |
+| `create_assistant()` | builds the second embedder when the settings name one, and passes the number of candidates and the kind of vector index |
+
+Other files
+
+| File | Change |
+| --- | --- |
+| `app/api.py` | the start calls `warm_up()`, which covers both models |
+| `scripts/replay.py` | options `--cache-model` and `--candidates`; `checks_made` per question and as a total in the summary; the report line reads "23 passed, 3 rejected, 0 failed (26 checks made)"; each result file records the cache's model, the number of candidates and the kind of vector index; `prepare_database()` takes the model name as an optional fourth argument |
+| `scripts/check_faithfulness.py` | looks for the stored answers under the name with the model first and, when there are none, under the name without it, so runs from before this step can still be checked |
+| `scripts/compare_embedding_models.py` | new: `simulate()` replays with one model, one threshold and one way of deciding; `compare_model()` does it for ten thresholds and three ways; `time_per_question()` times the embedding of single questions; `format_model()` prints the table |
+| `tests/test_config.py` | the test of the defaults expects 0.80 and the two model names |
+
+### The tests, one by one
+
+`tests/test_assistant_candidates.py` (12 tests, with stand-ins for the models
+and the LLM):
+
+| Test | What it makes sure of |
+| --- | --- |
+| the same text again is a hit without an embedding | a repeat in other case and spacing is served; the embedder is not called, the checker is not called, the cost is 0 |
+| when the closest question is rejected the next closest is tried | the checker is asked about both, in order; the hit reports the second question, its similarity, two checks and the cost of two checks |
+| with one candidate a rejection is final | the behaviour of steps 12 to 16 is still available |
+| when every candidate is rejected the question is answered afresh | two checks and the answer are paid for; the question gets its own entry |
+| candidates below the threshold are not checked | only the cached question above the threshold reaches the checker |
+| a check that fails is not repeated on the next candidate | one call, verdict `failed`, then a normal answer |
+| without a checker the closest candidate is reused | the behaviour of `SEMCACHE_REUSE_CHECK=off` |
+| the cache can compare questions with a model of its own | two questions that are far apart for the search model and close for the cache model are a hit; the search model embeds only the question that had to be answered |
+| with one model the question is embedded once | no second embedding when the two models are the same |
+| warming up uses each model once | also when one model does both jobs |
+| the new settings have defaults and can be set | 3 candidates, `exact`; wrong values are refused |
+| the cache has a model of its own only when it differs from the search model | the three cases of `separate_cache_model` |
+
+`tests/test_compare_embedding_models.py` (6 tests, on five hand-made
+questions):
+
+| Test | What it makes sure of |
+| --- | --- |
+| with the threshold alone a lookalike above it is a wrong reuse | 3 hits, 2 of them wrong |
+| a higher threshold alone loses the wrong reuse of the lookalike only | a question that is very close to the wrong one stays a wrong reuse |
+| a perfect check rejects other intents and stores those questions | 1 hit, 3 checks, 2 rejected |
+| with several candidates the next closest question gets its chance | 2 hits, 4 checks |
+| a threshold nothing reaches gives no hits and no checks | |
+| the comparison has one row per threshold and can be printed | |
+
+In other files: `tests/test_cache.py` checks that the same text is found
+without a vector, also after a restart and not after `clear()`, and that the
+name cached answers are stored under contains the model.
+`tests/test_replay.py` checks that the summary counts every check (3 checks
+for 2 questions in its example).
+
+### Design choices
+
+- **A second model for the cache, and the search keeps its own.** The search
+  and everything measured about the answers (steps 10, 13 and 14) stay
+  exactly as they were. Comparing a question with a question and with a
+  passage of documentation are also different jobs.
+- **The model was chosen by measuring, on a simulation that costs nothing,**
+  and the choice was then confirmed with the real check.
+- **The simulation was checked against known results first.** For the old
+  model it gives exactly the numbers of step 9 (21, 16, 9 and 3 hits with 4,
+  4, 1 and 1 wrong) and of steps 12 and 15 (8, 12 and 17 hits).
+- **Threshold 0.80.** Going down to 0.75 adds 3 hits and 4 rejections. A hit
+  saves about 1.7 seconds and a rejection costs about 1.3, so the two cancel
+  out. 0.80 is also the more cautious value: fewer lookalikes reach the check
+  at all.
+- **At most 3 candidates.** Each is an LLM call of about a second, so the
+  number has to be limited. In the worst case a question now waits for three
+  rejections before it is answered.
+- **The similarity reported for a hit is the one to the question whose answer
+  was reused,** which is not always the closest one.
+- **"Same text" means what it meant in step 12:** equal apart from case and
+  spacing. Step 12 already let such repeats skip the check; now they also
+  skip the embedding.
+- **The new behaviour is in the settings, not in the classes.** An
+  `Assistant` built without the new arguments uses one model and one
+  candidate, so the 207 earlier tests needed one change: the default
+  threshold.
+- **The three trial models that were downloaded were deleted again** (757
+  MB), as in step 12.
+
+### Problems met while building
+
+| Problem | Cause | What was done |
+| --- | --- | --- |
+| I had proposed an "exact-match fast path" as a new feature; part of it already existed | step 12 exempts exact repeats from the check, which I only saw when reading the code | only the embedding is saved now; the user was told that the proposal overstated it |
+| Two model families score nearly everything high: at 0.80 `bge-small` reuses 50 answers on the threshold alone, 23 of them wrong, and `gte-base` 77, of which 60 wrong | their scores lie on a narrower scale | the models are compared by wasted checks, not at one threshold |
+| `thenlper/gte-base` took 259 to 708 ms per question | the library loaded it in half precision, which is slow on a processor (its own warning) | not used; not investigated |
+| The time to embed one question differed between my runs: 15 and 86 ms for the old model, 43 and 91 ms for the new one | the machine had 2 to 3 GB of memory free and other work running | reported as ranges; the two models were not timed under equal, quiet conditions |
+| The second comparison run replaced the result file of the first | the file name is fixed | the final run contains all seven models |
+| One of my new tests expected the wrong thing | it assumed that the stand-in "query" question is far from the stand-in paraphrase; they score 0.947 | the test was corrected |
+| With the new model the further candidates were never needed | at 0.80, no question had a rejected first candidate and another candidate above the threshold | kept: it gave one more hit with the old model and costs nothing when it is not needed |
+| The real check rejects a pair that the labels call a paraphrase ("give a query parameter a default so it can be left out" against "make a query parameter optional") | the first question asks for one particular way; the check is told to reject when unsure | accepted; it is the difference between 23 and 24 hits |
+| The cached answers in the main database are no longer found | they were stored under the old model's name | accepted, as in step 14: they are ignored, not deleted |
+| A miss took 3,049 ms on average, before 2,763 ms | not investigated: a miss now embeds twice (well under 0.2 seconds here), and the LLM's times differ from run to run | reported as measured |
+| Loading both models took 70 seconds, measured once without the web server; before this step the server was ready after about 45 | a second, larger model is loaded and warmed up | accepted |
+| The one remaining wrong "not covered" of step 13 was answered this time | the search is unchanged; the LLM's reply to the same question changes between runs (step 9) | not counted as a result of this step |
+| The paid runs needed a decision | they use the user's key | asked: about $0.05 was announced and approved; $0.0398 was spent |
+
+### Problems that could come up (did not happen here)
+
+| Possible problem | How you would notice | Fix |
+| --- | --- | --- |
+| The new model is not on the machine | the first start downloads about 420 MB, or fails without internet with an error from `huggingface_hub` | run once with internet; here the model was already present |
+| Starting takes longer and uses more memory | two models are loaded | to go back to one model, set `SEMCACHE_CACHE_EMBEDDING_MODEL` to the name of the search model and `SEMCACHE_THRESHOLD=0.85` |
+| The cache model is changed and the threshold is not | almost no hits, or a check on almost every question | each model has its own scale; run `python -m scripts.compare_embedding_models <model>` and choose the threshold from its table |
+| The cache looks empty after the model was changed | `0 answers in the cache` | expected: the entries of the other model are ignored, not deleted |
+| The second check is switched off at the new threshold | wrong reuses: 2 in 26 hits in the simulation | with `SEMCACHE_REUSE_CHECK=off`, use `SEMCACHE_THRESHOLD=0.90` (12 hits, none wrong, in the simulation) |
+| Many questions wait for several rejected checks | misses of 4 seconds and more, `checks_made` of 2 or 3 in the replay | set `SEMCACHE_REUSE_CANDIDATES=1` |
+| Two questions that differ only in upper and lower case need different answers (`Query` and `query`) | the second gets the answer to the first | change `normalize_question()` in `app/cache.py`; step 12 made the same assumption |
+| An older replay run is checked for faithfulness | its answers are stored without a model name | handled: `scripts/check_faithfulness.py` falls back to the old form |
+
+### Weaknesses that remain
+
+- **The model was chosen on the questions it is then measured on.** Seven
+  models were tried on one set of 100 questions and the best was kept. On
+  other questions the gain can be smaller.
+- **The numbers are still small:** 23 hits, 26 checks, 15 lookalikes.
+- **17 of the 40 paraphrases are still missed.**
+- **A hit still takes 1.4 seconds,** because of the second check. The cache
+  saves a fifth of the cost and about an eighth of the time.
+- **The new model is larger and slower:** 768 numbers per question, not 384,
+  and up to three times the time per question in my runs.
+- **A miss embeds the question twice.**
+- **Examining further candidates did nothing with the new model in this
+  test.** Its value rests on one question with the old model.
+- **0.80 rests on my estimate of seconds saved and lost.** Values between
+  0.75 and 0.85 other than 0.80 were not tried, and the choice was made by
+  me, not by the user (see open decisions).
+- **One full replay.** Time and cost are from a single run.
+- **`checks_made` is not in the request log or in `/stats`.** Tokens and cost
+  of all checks are.
+- **The faithfulness check (step 10) was not repeated.** The answers are
+  written exactly as before, so it was not expected to change.
+- **The second check is still untested on lookalikes written by someone
+  else** (step 12).
+- **The threshold alone, without the check, looked safe at 0.90 with the new
+  model.** That would make hits instant again. It rests on 12 hits and 15
+  lookalikes in a simulation and was not pursued.
+
+---
+
+## Step 18: a vector index that scales
+
+Not part of the original brief. Requested on 2026-12-11 together with step 17.
+
+Until this step, finding the closest cached question meant comparing the new
+question with every cached question, after first copying all their vectors
+into one table. That is fine for the 100 questions of the replay. This step
+measures what happens with 100,000 and adds two faster ways.
+
+### What was built
+
+- `app/vector_index.py`, with two indexes that have the same methods (`add`,
+  `search`, `clear`):
+  - `ExactIndex`: compares with every stored vector, in NumPy. Never misses.
+  - `HNSWIndex`: an approximate index from the FAISS library. Much faster for
+    many vectors; can miss a neighbour now and then.
+- `app/cache.py`: the cache keeps its vectors in one of these indexes. New
+  method `candidates(vector, k)`, the `k` closest cached questions (used by
+  step 17).
+- `app/index.py` and `app/retrieval.py`: the search in the docs uses the same
+  indexes.
+- New setting `SEMCACHE_VECTOR_INDEX`: `exact` (default) or `hnsw`.
+- `scripts/benchmark_vector_index.py` and its result file
+  `eval/results/vector-index-benchmark.json`.
+- `requirements.txt`: `faiss-cpu==1.16.1`, and `pyarrow==24.0.0`, which reads
+  the question file of the benchmark.
+- Tests: `tests/test_vector_index.py` (17),
+  `tests/test_benchmark_vector_index.py` (7) and 2 more in
+  `tests/test_cache.py`. With step 17: 254 fast tests in total.
+
+### Run-through: what was done, in order
+
+| # | What was done | Result |
+| --- | --- | --- |
+| 1 | Looked for a library with an approximate index: `pip index versions faiss-cpu` | version 1.16.1 is available as a ready-made package for this Python |
+| 2 | `pip install faiss-cpu==1.16.1` into `.venv`, then built an index of 4 vectors by hand | it works on this machine |
+| 3 | Wrote `app/vector_index.py` with the two indexes | |
+| 4 | Changed `app/cache.py`, `app/index.py` and `app/retrieval.py` to use an index, and added the setting to `app/config.py` | `-m pytest`: the 207 earlier tests passed without a change |
+| 5 | Looked for many real questions. The first address tried did not return the file; the copy of the Quora duplicate questions on Hugging Face did | 10.7 MB; 149,263 pairs; 149,596 different questions; half of them shorter than 47 characters |
+| 6 | Wrote `scripts/benchmark_vector_index.py` | |
+| 7 | Started it at 03:55 on 2026-12-12: `-m scripts.benchmark_vector_index --model all-mpnet-base-v2 --sizes 1000 10000 100000` | it began to embed 100,500 questions |
+| 8 | While it ran: wrote the tests | 9 failed because of a mistake in the test file; corrected, then all passed |
+| 9 | Measured how fast it was embedding, with a second small job | 19 questions per second while two jobs shared the processor |
+| 10 | The run finished at 15:28, 41,603 seconds after the embedding began | the vectors are saved in `data/benchmark/quora-all-mpnet-base-v2.npy` (308.7 MB); run 1 of the table |
+| 11 | Made the progress lines appear at once (`flush=True`) | a later run shows where it is |
+| 12 | Ran the benchmark twice more, after the paid replay of step 17. Each run now takes minutes, because the vectors are read from the file | runs 2 and 3; the times differ from run 1 by a factor of two to three |
+| 13 | `-m scripts.replay --dry-run --label exact`, and the same with `SEMCACHE_VECTOR_INDEX=hnsw` and `--label hnsw` | the same decision for all 100 questions |
+| 14 | Added `faiss-cpu==1.16.1` and `pyarrow==24.0.0` to `requirements.txt` | |
+| 15 | `-m pytest` | 254 tests passed |
+
+### Results
+
+Three runs on 2026-12-12, with vectors of `all-mpnet-base-v2` (768 numbers
+per question). Each time is the average over 500 lookups, made one at a time;
+the ranges are the lowest and highest of the three runs.
+
+| Cached questions | Lookup before this step | Exact index | Approximate index (HNSW) | HNSW finds the closest question | HNSW finds the closest 3 | Building the HNSW index |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1,000 | 4.3 to 11.8 ms | 0.3 to 1.3 ms | 0.2 to 1.3 ms | 100% | 100% | 0.2 to 1.5 s |
+| 10,000 | 84 to 113 ms | 0.9 to 3.4 ms | 1.7 to 2.2 ms | 99.8% | 99.8% | 4.5 to 8.6 s |
+| 100,000 | 435 to 862 ms | 25 to 34 ms | 0.6 to 2.0 ms | 99.8% | 99.9% | 83 to 163 s |
+
+The three runs at 100,000 questions:
+
+| Run | Before | Exact | HNSW, average | HNSW, 95% of lookups are faster than | Build | Adding one question to HNSW |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 862 ms | 25.6 ms | 1.97 ms | 4.5 ms | 91 s | 10.0 ms |
+| 2 | 435 ms | 33.8 ms | 0.63 ms | 0.9 ms | 83 s | 3.8 ms |
+| 3 | 852 ms | 25.1 ms | 1.88 ms | 5.8 ms | 163 s | 7.8 ms |
+
+Reading:
+
+- **The times differ between runs by a factor of two to three.** The machine
+  had little free memory and other programs open. The shares found are the
+  same in every run, because they do not depend on timing.
+- **At 100,000 questions the exact index is 13 to 34 times as fast as the
+  lookup before,** and it returns the same results.
+- **At 100,000 questions the approximate index is 13 to 54 times as fast as
+  the exact one,** and 440 to 690 times as fast as the lookup before. It
+  finds the closest question in 499 of 500 lookups.
+- **At 10,000 questions the two indexes cannot be told apart:** the exact one
+  was faster in two runs and slower in one.
+- **Up to 1,000 questions the two indexes take about a millisecond or less.**
+  The cache of the replay holds at most 100.
+- **The approximate index pays at the other end.** It takes 83 to 163 seconds
+  to build for 100,000 questions, and 4 to 10 ms to add one question, where
+  the exact index needs 1.6 to 3.3 ms.
+- **The vectors of 100,000 questions take 307 MB.**
+
+In the assistant itself: a replay of the decisions (threshold 0.80, no second
+check, no LLM) gave the same outcome and the same matched question for all
+100 questions with `hnsw` as with `exact`. The largest difference between the
+two in a similarity was 0.0000001.
+
+Result files: `eval/results/vector-index-benchmark-run1.json`,
+`...-run2.json`, and `vector-index-benchmark.json` for the third run.
+
+### Results in full detail
+
+From `eval/results/vector-index-benchmark-run1.json`, `...-run2.json` and
+`vector-index-benchmark.json` (run 3).
+
+**Every lookup time.** 500 lookups per row for "exact" and "HNSW", 50 for
+"before".
+
+| Run | Cached questions | Lookup | Average | Median | 95% are faster than |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1,000 | before | 11.77 ms | 11.18 ms | 14.24 ms |
+| 1 | 1,000 | exact | 1.25 ms | 0.86 ms | 2.97 ms |
+| 1 | 1,000 | HNSW | 1.27 ms | 1.03 ms | 2.44 ms |
+| 1 | 10,000 | before | 113.31 ms | 115.32 ms | 132.71 ms |
+| 1 | 10,000 | exact | 3.44 ms | 2.99 ms | 5.90 ms |
+| 1 | 10,000 | HNSW | 2.15 ms | 1.75 ms | 4.53 ms |
+| 1 | 100,000 | before | 861.76 ms | 866.57 ms | 1056.28 ms |
+| 1 | 100,000 | exact | 25.57 ms | 25.28 ms | 34.88 ms |
+| 1 | 100,000 | HNSW | 1.97 ms | 1.45 ms | 4.48 ms |
+| 2 | 1,000 | before | 4.27 ms | 4.07 ms | 5.40 ms |
+| 2 | 1,000 | exact | 0.33 ms | 0.29 ms | 0.66 ms |
+| 2 | 1,000 | HNSW | 0.19 ms | 0.18 ms | 0.31 ms |
+| 2 | 10,000 | before | 96.59 ms | 88.97 ms | 142.27 ms |
+| 2 | 10,000 | exact | 1.20 ms | 1.11 ms | 1.81 ms |
+| 2 | 10,000 | HNSW | 1.68 ms | 0.93 ms | 3.47 ms |
+| 2 | 100,000 | before | 435.42 ms | 424.06 ms | 524.92 ms |
+| 2 | 100,000 | exact | 33.79 ms | 23.25 ms | 67.98 ms |
+| 2 | 100,000 | HNSW | 0.63 ms | 0.62 ms | 0.90 ms |
+| 3 | 1,000 | before | 4.62 ms | 4.10 ms | 5.99 ms |
+| 3 | 1,000 | exact | 0.26 ms | 0.23 ms | 0.42 ms |
+| 3 | 1,000 | HNSW | 0.17 ms | 0.16 ms | 0.27 ms |
+| 3 | 10,000 | before | 84.30 ms | 76.88 ms | 165.79 ms |
+| 3 | 10,000 | exact | 0.93 ms | 0.88 ms | 1.26 ms |
+| 3 | 10,000 | HNSW | 2.08 ms | 1.76 ms | 4.11 ms |
+| 3 | 100,000 | before | 852.27 ms | 772.01 ms | 1260.65 ms |
+| 3 | 100,000 | exact | 25.06 ms | 20.15 ms | 54.29 ms |
+| 3 | 100,000 | HNSW | 1.88 ms | 1.08 ms | 5.76 ms |
+
+**Filling the indexes, and how much the approximate index finds.** "Filling"
+puts all questions but the last 100 in at once; "adding one" is the average
+over those last 100, added singly.
+
+| Run | Cached questions | Filling the exact index | Adding one question to it | Building the HNSW index | Adding one question to it | HNSW finds the closest | HNSW finds the closest 3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1,000 | 0.011 s | 0.33 ms | 1.5 s | 2.85 ms | 100.0% | 100.00% |
+| 1 | 10,000 | 0.052 s | 0.35 ms | 8.6 s | 6.60 ms | 99.8% | 99.80% |
+| 1 | 100,000 | 0.499 s | 3.30 ms | 91.1 s | 10.01 ms | 99.8% | 99.93% |
+| 2 | 1,000 | 0.008 s | 0.03 ms | 0.2 s | 0.48 ms | 100.0% | 100.00% |
+| 2 | 10,000 | 0.083 s | 0.14 ms | 8.5 s | 4.81 ms | 99.8% | 99.80% |
+| 2 | 100,000 | 1.150 s | 2.46 ms | 83.2 s | 3.81 ms | 99.8% | 99.93% |
+| 3 | 1,000 | 0.004 s | 0.02 ms | 0.2 s | 0.37 ms | 100.0% | 100.00% |
+| 3 | 10,000 | 0.031 s | 0.11 ms | 4.5 s | 5.00 ms | 99.8% | 99.80% |
+| 3 | 100,000 | 0.558 s | 1.59 ms | 162.5 s | 7.82 ms | 99.8% | 99.93% |
+
+The shares found are the same in all three runs. 99.8% of 500 is 499 lookups; 99.93% of the 1,500 closest
+three is 1,499.
+
+**How many times as fast,** from the averages:
+
+| Run | Cached questions | Exact against before | HNSW against exact | HNSW against before |
+| --- | --- | --- | --- | --- |
+| 1 | 1,000 | 9.4 times as fast | 1.0 times as fast | 9 times as fast |
+| 1 | 10,000 | 33.0 times as fast | 1.6 times as fast | 53 times as fast |
+| 1 | 100,000 | 33.7 times as fast | 13.0 times as fast | 437 times as fast |
+| 2 | 1,000 | 12.8 times as fast | 1.7 times as fast | 22 times as fast |
+| 2 | 10,000 | 80.4 times as fast | 0.7 times as fast | 57 times as fast |
+| 2 | 100,000 | 12.9 times as fast | 53.3 times as fast | 687 times as fast |
+| 3 | 1,000 | 18.0 times as fast | 1.5 times as fast | 27 times as fast |
+| 3 | 10,000 | 90.6 times as fast | 0.4 times as fast | 41 times as fast |
+| 3 | 100,000 | 34.0 times as fast | 13.3 times as fast | 453 times as fast |
+
+- At 100,000 questions the order is the same in every run: before, then
+  exact, then HNSW, each at least 13 times as fast as the one before it.
+- At 10,000 questions the approximate index was slower than the exact one in
+  runs 2 and 3 ("0.7" and "0.4 times as fast").
+- "Exact against before" is largest at 10,000 questions in two runs (80 and
+  91 times). I have no explanation for why it is smaller again at 100,000.
+
+**Memory, by arithmetic.** One vector of `all-mpnet-base-v2` is 768 numbers
+of 4 bytes, 3,072 bytes.
+
+| Cached questions | Vectors |
+| --- | --- |
+| 1,000 | 3 MB |
+| 10,000 | 31 MB |
+| 100,000 | 307 MB |
+| 1,000,000 (not measured) | 3.1 GB |
+
+The lookup before this step needed this amount once more for every single
+lookup, for the copy. The approximate index adds its links: up to 64 per
+vector on the lowest level, each a 4-byte number, so about 26 MB per
+100,000 questions on top of the vectors (by arithmetic, not measured).
+
+**The same decisions in the assistant.** Two replays of the decisions at the
+defaults of step 17, without the second check and without the LLM:
+
+| Vector index | Hits | Correct | Wrong | Result file |
+| --- | --- | --- | --- | --- |
+| `exact` | 26 | 24 | 2 | `replay-0.80-dry-exact.json` |
+| `hnsw` | 26 | 24 | 2 | `replay-0.80-dry-hnsw.json` |
+
+Question by question, the outcome and the matched question are the same in
+100 of 100 cases. (The 2 wrong reuses are there because these two runs have
+no second check; with the check they are rejected, as the runs of step 17
+show.)
+
+### How it works
+
+**The lookup before this step.** The cache kept one small array per question
+in a Python list. Every lookup copied all of them into one table
+(`np.stack`), computed the length of every vector again, and then compared.
+With 100,000 questions of 768 numbers that is 307 MB copied per lookup.
+
+**`ExactIndex`.**
+
+1. All vectors are in one table that is made twice as large whenever it is
+   full, so adding a question does not copy the table each time.
+2. The length of each vector is computed once, when it is added.
+3. A lookup is one multiplication of the table with the query vector. This
+   gives the cosine similarity with every stored vector.
+4. Only the best `k` scores are sorted, not all of them. Equal scores come in
+   the order in which they were added.
+
+**`HNSWIndex`.** HNSW stands for "hierarchical navigable small world".
+
+1. When a vector is added, it is linked to a few dozen of the stored vectors
+   closest to it (the setting is 32). The result is a graph in which
+   neighbours are connected.
+2. A few vectors are also put on higher levels with long links, like
+   motorways above local roads.
+3. A lookup starts at the top, follows links to whichever vector is closer to
+   the query, and comes down level by level. On the lowest level it keeps the
+   64 best vectors seen so far in view and returns the best `k` of them.
+4. It visits a few hundred vectors, not all of them, which is why its time
+   hardly grows with the size. It can stop in a place that is close to the
+   query without being the closest: that is the miss.
+5. All vectors are scaled to length 1 when they are added, so the inner
+   product that FAISS computes is the cosine similarity.
+
+**The benchmark.**
+
+1. The Quora duplicate questions are downloaded: 149,263 pairs of questions
+   that people asked on that site, 149,596 different questions.
+2. The first 100,500 are embedded with the cache's model and saved.
+3. For each size, that many vectors are put into each index. The last 100
+   are added one at a time, as the cache stores them.
+4. The last 500 questions, which are in no index, are looked up one at a
+   time, with `k` = 3 because the cache examines up to 3 cached questions.
+5. What the exact index returns is the truth. "Found" is the share of it that
+   the approximate index also returned.
+
+### The changes, file by file
+
+`app/vector_index.py` (new)
+
+| Part | Detail |
+| --- | --- |
+| `ExactIndex.add(vectors)` | takes one vector or a table of vectors. The first batch is kept as it is, without a copy. Later vectors are written into a table that is replaced by one of twice the size when it is full. The length of every new vector is computed here, once |
+| `ExactIndex.scores(query)` | the cosine similarity of the query with every stored vector: the table times the query, divided by the stored lengths times the length of the query. A vector of zeros scores 0 |
+| `ExactIndex.search(query, k)` | the positions and scores of the best `k`, best first |
+| `_best_positions(scores, k)` | finds the `k`-th highest score without sorting everything (`np.partition`), takes all scores above it and as many equal ones as are needed, in the order they were added, and sorts only those `k`. When `k` is at least the number of vectors, everything is sorted |
+| `HNSWIndex(links=32, build_width=200, search_width=64)` | the three settings of the graph. In FAISS they are called `M`, `efConstruction` and `efSearch` |
+| `HNSWIndex.add(vectors)` | scales every vector to length 1 and hands it to `faiss.IndexHNSWFlat` with the inner product as measure. The FAISS index is created at the first call, when the number of dimensions is known |
+| `HNSWIndex.search(query, k)` | scales the query, asks FAISS for the best `k` (never more than there are vectors), and leaves out the places that FAISS marks with -1 when it found fewer |
+| `clear()` on both | empties the index; it can be filled again, also with vectors of another size |
+| `create_vector_index(kind)` | returns one of the two for `"exact"` or `"hnsw"`; any other word is an error that names the two |
+
+The lookup in `app/cache.py`, before and after:
+
+```python
+# before: one small array per question in a list; all of them copied at every lookup
+scores = cosine_similarity(vector, np.stack(self._vectors))
+best = int(np.argmax(scores))
+return CacheMatch(self._entries[best], float(scores[best]))
+
+# after: the index holds the vectors and returns the best k
+positions, scores = self._index.search(vector, k)
+return [CacheMatch(self._entries[position], float(score)) for position, score in zip(positions, scores)]
+```
+
+Other files
+
+| File | Change |
+| --- | --- |
+| `app/cache.py` | `SemanticCache(db_path, namespace, vector_index="exact")`. When the cache is opened, all vectors of its entries go into the index in one piece; `store()` adds one; `clear()` empties it |
+| `app/index.py` | `ChunkIndex(chunks, matrix, info, vector_index="exact")` puts the chunk vectors into an index. New method `nearest(query, k)` returns positions and scores; `search()` is built on it and returns the same as before. `ChunkIndex.load()` and `ensure_index()` pass the setting on |
+| `app/retrieval.py` | the 30 best chunks by meaning come from `index.nearest()`; the rest of the search of step 13 is unchanged |
+| `app/config.py` | new field `vector_index`, default `"exact"`, read from `SEMCACHE_VECTOR_INDEX`, in upper or lower case; another word is refused at start |
+| `app/assistant.py` | `create_assistant()` gives the setting to the cache |
+| `scripts/benchmark_vector_index.py` | new. `load_questions()` downloads the question file when it is missing and returns the first different questions; `load_vectors()` embeds them in pieces of 5,000 and keeps the result in a file per model; `time_build()` fills an index and times it; `time_lookups()` looks up each query on its own and returns average, median and the time that 95% of the lookups stay under; `recall()` compares what was found with the truth; `LookupBeforeStep18` is the old lookup, kept for the comparison; `benchmark_size()` measures one size with one index in memory at a time |
+| `requirements.txt` | `faiss-cpu==1.16.1`, `pyarrow==24.0.0` |
+
+### The tests, one by one
+
+`tests/test_vector_index.py` (17 tests). The first six run twice, once per
+kind of index:
+
+| Test | What it makes sure of |
+| --- | --- |
+| an empty index finds nothing | no error, an empty result |
+| the most similar vectors come first with their cosine similarity | vectors of different lengths are compared by direction only; the scores are 1.0, 0.707 and 0.0 |
+| asking for more than there is returns everything | `k` = 10 with 2 vectors gives 2 |
+| vectors added one at a time are found like vectors added together | 150 vectors; the same 5 neighbours and scores either way |
+| clear empties the index and it can be filled again | also with vectors of another size |
+| a vector of zeros scores zero | no division by zero |
+| the exact index gives the scores of the similarity function | the same order and exactly the same numbers as `cosine_similarity()` of step 4, for 300 vectors |
+| equal scores keep the order in which they were added | for `k` smaller than, and equal to, the number of vectors |
+| the exact index does not change the vectors it was given | because the first batch is used without a copy |
+| the approximate index finds nearly all true neighbours | at least 95% of the 5 closest for 50 queries among 2,000 random vectors |
+| an unknown kind of index is refused | the error names the two kinds |
+
+`tests/test_benchmark_vector_index.py` (7 tests, on small random vectors, no
+download):
+
+| Test | What it makes sure of |
+| --- | --- |
+| recall is the share of true neighbours that were found | 5 of 6 in the example |
+| lookups are made one by one and timed | the results are those of the index; the three times are there |
+| building puts every vector into the index (once per kind) | also the ones added singly |
+| the lookup from before finds the same closest vector as the exact index | the same position and the same score for 20 queries |
+| one size is measured for all three lookups | the row has every number, and the approximate index finds at least 90% |
+| vectors that were embedded before are read from their file | no model is loaded when the file is there |
+
+In `tests/test_cache.py`: the candidates of a cache are the most similar
+questions, best first, with either kind of index, also after a restart.
+
+### Design choices
+
+- **The default stays `exact`.** Up to 10,000 cached questions the two could
+  not be told apart here, and the exact index never misses. `hnsw` is for a
+  cache that grows far beyond that.
+- **A library inside the program, not a vector database as a separate
+  service.** The vectors stay in the SQLite file, and nothing else has to be
+  installed, started or kept running. FAISS is one package.
+- **FAISS for the approximate index.** It is widely used, installs on this
+  machine as a ready-made package, and contains HNSW. Other libraries were
+  not tried.
+- **One set of methods for both indexes.** The cache and the search do not
+  know which one they use, so switching is a setting and needs no code.
+- **The exact index gives the same scores and the same order as the code
+  before it.** A test compares them. All 207 earlier tests passed unchanged
+  after the change.
+- **Real questions for the benchmark, not random vectors.** Random vectors in
+  768 dimensions are all about equally far from each other, which real text
+  is not. An index measured on them says little about a cache of questions.
+- **Lookups one at a time,** because that is how questions arrive.
+- **The lookup from before is measured too,** so the table shows what the
+  step changed, not only how the two new indexes compare.
+- **FAISS is imported only when the approximate index is used,** like the
+  other heavy libraries of the project.
+
+### Problems met while building
+
+| Problem | Cause | What was done |
+| --- | --- | --- |
+| The first benchmark run finished 11.5 hours after it was started | it embeds 100,500 questions with the larger model. While another job shared the processor it managed 19 questions per second, which explains about an hour and a half; the rest is not explained. The computer may have been asleep; I did not check | accepted; the vectors are saved, so later runs take minutes |
+| For those hours there was no sign of progress | the output went to a file, and Python then holds it back until the program ends | the progress lines are now written at once |
+| The user asked twice for an explanation before the work was finished | the long embedding held up the paid replay, which needs a quiet machine for its times | the user got the explanation with the numbers known so far, marked as not final |
+| The times of the three runs differ by a factor of two to three | 2 to 3 GB of free memory, other programs | all three runs are reported, as ranges; no single number is given |
+| My first answer to the user gave the numbers of run 1 only, and with them a small lead for the approximate index at 10,000 questions | one run | corrected here and to the user: at 10,000 there is no reliable difference |
+| A million questions were announced and not measured | the question set has 149,596 questions, and the vectors of a million would take 3 GB of memory, which this machine did not have free | measured up to 100,000 |
+| 9 of my first tests for the index failed | a helper in the test file built the query vectors wrongly | the test file was corrected; the index was not at fault |
+| `pip` printed `Ignoring invalid distribution ~ip` | a leftover folder in the system's Python, probably from an interrupted `pip` update | harmless; left alone, because it is outside this project |
+| The address first tried for the question file did not return the file | not investigated | the copy of the set on Hugging Face is used |
+| The approximate index is slower to fill | every added vector is linked into the graph | accepted; shown in the results |
+
+### Problems that could come up (did not happen here)
+
+| Possible problem | How you would notice | Fix |
+| --- | --- | --- |
+| `hnsw` is set and FAISS is not installed | `ModuleNotFoundError: No module named 'faiss'` when the first vector is added | `pip install -r requirements.txt` |
+| The setting has another value than the two | `ValueError: vector_index must be one of exact, hnsw` at start | set `SEMCACHE_VECTOR_INDEX` to `exact` or `hnsw`, or remove it |
+| With `hnsw`, a paraphrase that used to be a hit is a miss | the closest cached question was not found; about 1 lookup in 500 in the benchmark | expected: a miss costs an LLM call, never a wrong answer, because the second check still decides. To miss less, raise `search_width` in `HNSWIndex` |
+| With `hnsw`, starting takes long with a large cache | minutes before `Application startup complete` | the graph is built again at every start: 91 seconds for 100,000 questions here. Save it with `faiss.write_index` and load it at start |
+| A question whose similarity is exactly at the threshold changes between hit and miss when the index is switched | the two indexes differ in the last digits of a score | expected; never rely on a score exactly at the threshold (step 4) |
+| The machine runs out of memory with a very large cache | the program is killed or very slow | every cached question takes 3 KB for its vector (768 numbers of 4 bytes): 307 MB per 100,000, and the approximate index adds its links. Use a smaller embedding model, or an index that compresses the vectors |
+| The benchmark cannot download its questions | an `httpx` error | save the file by hand as `data/benchmark/quora-duplicates.parquet`; the address is in `scripts/benchmark_vector_index.py` |
+| The benchmark embeds everything again | "Embedding ... questions" although it ran before | the vectors are saved per model; another `--model`, or a larger size than before, needs a new embedding |
+| The benchmark is stopped while it embeds | nothing was saved | not fixed: the vectors are written only at the end (see weaknesses) |
+| The times differ on a rerun | happened here: a factor of two to three | other programs on the machine change them; compare several runs, and trust the order at the largest size more than any single number |
+
+### Weaknesses that remain
+
+- **100,000 questions, not millions.** The plan named a million. The question
+  set has 149,596 questions, and this machine had 2 to 3 GB of memory free.
+  Beyond 100,000 nothing is measured.
+- **One machine, and unsteady times.** The times are from this computer with
+  other programs open, and they differ between runs by a factor of two to
+  three. Only the order of the three lookups at 100,000 questions is
+  reliable.
+- **The questions are everyday questions from Quora,** not questions about
+  documentation. They were chosen because they are real and many.
+- **The approximate index misses about 1 closest question in 500.** In the
+  cache that is a missed hit.
+- **The graph is not saved.** It is built again at every start, which takes
+  as long as the "build" column says.
+- **`hnsw` was not used in a paid replay.** A free replay of the decisions
+  gave the same hits and misses as `exact` (see results); latency and cost
+  were measured with `exact` only.
+- **The settings of the graph (32 links, 64 in view) are the usual starting
+  values.** They were not tuned.
+- **The search in the docs gains nothing.** It has 1,534 chunks. It uses the
+  new index so that both parts work the same way.
+- **With `hnsw`, the chunk vectors are in memory twice,** once in the table
+  and once inside FAISS.
+- **Nothing is ever removed from the cache.** The index can only be emptied
+  as a whole; a size limit or an age limit (step 6) still does not exist.
+- **All of this is still one process with everything in memory.** Several
+  server processes do not share the cache (step 6).
+- **The benchmark saves its vectors only at the end.** Stopping it during the
+  embedding loses the work done so far.
+- **The lookup from before was timed on 50 lookups per size,** the two
+  indexes on 500, because the old lookup takes most of a second at 100,000.

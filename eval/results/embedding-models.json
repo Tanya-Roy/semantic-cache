@@ -1,0 +1,1238 @@
+{
+  "seed": 7,
+  "max_candidates": 3,
+  "models": {
+    "all-MiniLM-L6-v2": {
+      "dimensions": 384,
+      "ms_per_question": 86.3442950003082,
+      "thresholds": [
+        {
+          "threshold": 0.5,
+          "threshold_alone": {
+            "hits": 54,
+            "wrong_reuses": 26
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 60,
+            "rejected_checks": 24
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 73,
+            "rejected_checks": 35
+          }
+        },
+        {
+          "threshold": 0.55,
+          "threshold_alone": {
+            "hits": 54,
+            "wrong_reuses": 25
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 59,
+            "rejected_checks": 23
+          },
+          "check_several": {
+            "hits": 37,
+            "checks": 68,
+            "rejected_checks": 31
+          }
+        },
+        {
+          "threshold": 0.6,
+          "threshold_alone": {
+            "hits": 46,
+            "wrong_reuses": 18
+          },
+          "check_closest": {
+            "hits": 33,
+            "checks": 49,
+            "rejected_checks": 16
+          },
+          "check_several": {
+            "hits": 34,
+            "checks": 56,
+            "rejected_checks": 22
+          }
+        },
+        {
+          "threshold": 0.65,
+          "threshold_alone": {
+            "hits": 41,
+            "wrong_reuses": 15
+          },
+          "check_closest": {
+            "hits": 31,
+            "checks": 43,
+            "rejected_checks": 12
+          },
+          "check_several": {
+            "hits": 32,
+            "checks": 47,
+            "rejected_checks": 15
+          }
+        },
+        {
+          "threshold": 0.7,
+          "threshold_alone": {
+            "hits": 38,
+            "wrong_reuses": 11
+          },
+          "check_closest": {
+            "hits": 28,
+            "checks": 38,
+            "rejected_checks": 10
+          },
+          "check_several": {
+            "hits": 29,
+            "checks": 40,
+            "rejected_checks": 11
+          }
+        },
+        {
+          "threshold": 0.75,
+          "threshold_alone": {
+            "hits": 33,
+            "wrong_reuses": 7
+          },
+          "check_closest": {
+            "hits": 26,
+            "checks": 33,
+            "rejected_checks": 7
+          },
+          "check_several": {
+            "hits": 27,
+            "checks": 35,
+            "rejected_checks": 8
+          }
+        },
+        {
+          "threshold": 0.8,
+          "threshold_alone": {
+            "hits": 21,
+            "wrong_reuses": 4
+          },
+          "check_closest": {
+            "hits": 17,
+            "checks": 22,
+            "rejected_checks": 5
+          },
+          "check_several": {
+            "hits": 18,
+            "checks": 23,
+            "rejected_checks": 5
+          }
+        },
+        {
+          "threshold": 0.85,
+          "threshold_alone": {
+            "hits": 16,
+            "wrong_reuses": 4
+          },
+          "check_closest": {
+            "hits": 12,
+            "checks": 16,
+            "rejected_checks": 4
+          },
+          "check_several": {
+            "hits": 13,
+            "checks": 17,
+            "rejected_checks": 4
+          }
+        },
+        {
+          "threshold": 0.9,
+          "threshold_alone": {
+            "hits": 9,
+            "wrong_reuses": 1
+          },
+          "check_closest": {
+            "hits": 8,
+            "checks": 9,
+            "rejected_checks": 1
+          },
+          "check_several": {
+            "hits": 8,
+            "checks": 9,
+            "rejected_checks": 1
+          }
+        },
+        {
+          "threshold": 0.95,
+          "threshold_alone": {
+            "hits": 3,
+            "wrong_reuses": 1
+          },
+          "check_closest": {
+            "hits": 2,
+            "checks": 3,
+            "rejected_checks": 1
+          },
+          "check_several": {
+            "hits": 2,
+            "checks": 3,
+            "rejected_checks": 1
+          }
+        }
+      ]
+    },
+    "all-MiniLM-L12-v2": {
+      "dimensions": 384,
+      "ms_per_question": 212.46867100009695,
+      "thresholds": [
+        {
+          "threshold": 0.5,
+          "threshold_alone": {
+            "hits": 54,
+            "wrong_reuses": 27
+          },
+          "check_closest": {
+            "hits": 37,
+            "checks": 60,
+            "rejected_checks": 23
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 73,
+            "rejected_checks": 34
+          }
+        },
+        {
+          "threshold": 0.55,
+          "threshold_alone": {
+            "hits": 51,
+            "wrong_reuses": 22
+          },
+          "check_closest": {
+            "hits": 37,
+            "checks": 58,
+            "rejected_checks": 21
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 66,
+            "rejected_checks": 28
+          }
+        },
+        {
+          "threshold": 0.6,
+          "threshold_alone": {
+            "hits": 49,
+            "wrong_reuses": 19
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 52,
+            "rejected_checks": 17
+          },
+          "check_several": {
+            "hits": 36,
+            "checks": 57,
+            "rejected_checks": 21
+          }
+        },
+        {
+          "threshold": 0.65,
+          "threshold_alone": {
+            "hits": 43,
+            "wrong_reuses": 15
+          },
+          "check_closest": {
+            "hits": 32,
+            "checks": 44,
+            "rejected_checks": 12
+          },
+          "check_several": {
+            "hits": 33,
+            "checks": 47,
+            "rejected_checks": 14
+          }
+        },
+        {
+          "threshold": 0.7,
+          "threshold_alone": {
+            "hits": 39,
+            "wrong_reuses": 11
+          },
+          "check_closest": {
+            "hits": 31,
+            "checks": 41,
+            "rejected_checks": 10
+          },
+          "check_several": {
+            "hits": 32,
+            "checks": 43,
+            "rejected_checks": 11
+          }
+        },
+        {
+          "threshold": 0.75,
+          "threshold_alone": {
+            "hits": 29,
+            "wrong_reuses": 6
+          },
+          "check_closest": {
+            "hits": 23,
+            "checks": 29,
+            "rejected_checks": 6
+          },
+          "check_several": {
+            "hits": 24,
+            "checks": 30,
+            "rejected_checks": 6
+          }
+        },
+        {
+          "threshold": 0.8,
+          "threshold_alone": {
+            "hits": 25,
+            "wrong_reuses": 4
+          },
+          "check_closest": {
+            "hits": 21,
+            "checks": 25,
+            "rejected_checks": 4
+          },
+          "check_several": {
+            "hits": 22,
+            "checks": 26,
+            "rejected_checks": 4
+          }
+        },
+        {
+          "threshold": 0.85,
+          "threshold_alone": {
+            "hits": 17,
+            "wrong_reuses": 4
+          },
+          "check_closest": {
+            "hits": 13,
+            "checks": 17,
+            "rejected_checks": 4
+          },
+          "check_several": {
+            "hits": 14,
+            "checks": 18,
+            "rejected_checks": 4
+          }
+        },
+        {
+          "threshold": 0.9,
+          "threshold_alone": {
+            "hits": 11,
+            "wrong_reuses": 2
+          },
+          "check_closest": {
+            "hits": 9,
+            "checks": 11,
+            "rejected_checks": 2
+          },
+          "check_several": {
+            "hits": 10,
+            "checks": 12,
+            "rejected_checks": 2
+          }
+        },
+        {
+          "threshold": 0.95,
+          "threshold_alone": {
+            "hits": 4,
+            "wrong_reuses": 1
+          },
+          "check_closest": {
+            "hits": 3,
+            "checks": 4,
+            "rejected_checks": 1
+          },
+          "check_several": {
+            "hits": 3,
+            "checks": 4,
+            "rejected_checks": 1
+          }
+        }
+      ]
+    },
+    "multi-qa-MiniLM-L6-cos-v1": {
+      "dimensions": 384,
+      "ms_per_question": 114.45753299980424,
+      "thresholds": [
+        {
+          "threshold": 0.5,
+          "threshold_alone": {
+            "hits": 54,
+            "wrong_reuses": 24
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 59,
+            "rejected_checks": 23
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 73,
+            "rejected_checks": 35
+          }
+        },
+        {
+          "threshold": 0.55,
+          "threshold_alone": {
+            "hits": 53,
+            "wrong_reuses": 21
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 57,
+            "rejected_checks": 21
+          },
+          "check_several": {
+            "hits": 37,
+            "checks": 67,
+            "rejected_checks": 30
+          }
+        },
+        {
+          "threshold": 0.6,
+          "threshold_alone": {
+            "hits": 45,
+            "wrong_reuses": 16
+          },
+          "check_closest": {
+            "hits": 34,
+            "checks": 48,
+            "rejected_checks": 14
+          },
+          "check_several": {
+            "hits": 35,
+            "checks": 53,
+            "rejected_checks": 18
+          }
+        },
+        {
+          "threshold": 0.65,
+          "threshold_alone": {
+            "hits": 42,
+            "wrong_reuses": 15
+          },
+          "check_closest": {
+            "hits": 32,
+            "checks": 44,
+            "rejected_checks": 12
+          },
+          "check_several": {
+            "hits": 33,
+            "checks": 48,
+            "rejected_checks": 15
+          }
+        },
+        {
+          "threshold": 0.7,
+          "threshold_alone": {
+            "hits": 35,
+            "wrong_reuses": 8
+          },
+          "check_closest": {
+            "hits": 28,
+            "checks": 36,
+            "rejected_checks": 8
+          },
+          "check_several": {
+            "hits": 29,
+            "checks": 38,
+            "rejected_checks": 9
+          }
+        },
+        {
+          "threshold": 0.75,
+          "threshold_alone": {
+            "hits": 28,
+            "wrong_reuses": 6
+          },
+          "check_closest": {
+            "hits": 22,
+            "checks": 29,
+            "rejected_checks": 7
+          },
+          "check_several": {
+            "hits": 23,
+            "checks": 30,
+            "rejected_checks": 7
+          }
+        },
+        {
+          "threshold": 0.8,
+          "threshold_alone": {
+            "hits": 18,
+            "wrong_reuses": 4
+          },
+          "check_closest": {
+            "hits": 14,
+            "checks": 19,
+            "rejected_checks": 5
+          },
+          "check_several": {
+            "hits": 15,
+            "checks": 20,
+            "rejected_checks": 5
+          }
+        },
+        {
+          "threshold": 0.85,
+          "threshold_alone": {
+            "hits": 14,
+            "wrong_reuses": 3
+          },
+          "check_closest": {
+            "hits": 11,
+            "checks": 14,
+            "rejected_checks": 3
+          },
+          "check_several": {
+            "hits": 11,
+            "checks": 14,
+            "rejected_checks": 3
+          }
+        },
+        {
+          "threshold": 0.9,
+          "threshold_alone": {
+            "hits": 7,
+            "wrong_reuses": 2
+          },
+          "check_closest": {
+            "hits": 5,
+            "checks": 7,
+            "rejected_checks": 2
+          },
+          "check_several": {
+            "hits": 5,
+            "checks": 8,
+            "rejected_checks": 3
+          }
+        },
+        {
+          "threshold": 0.95,
+          "threshold_alone": {
+            "hits": 3,
+            "wrong_reuses": 1
+          },
+          "check_closest": {
+            "hits": 2,
+            "checks": 3,
+            "rejected_checks": 1
+          },
+          "check_several": {
+            "hits": 2,
+            "checks": 3,
+            "rejected_checks": 1
+          }
+        }
+      ]
+    },
+    "BAAI/bge-small-en-v1.5": {
+      "dimensions": 384,
+      "ms_per_question": 178.56344200030435,
+      "thresholds": [
+        {
+          "threshold": 0.5,
+          "threshold_alone": {
+            "hits": 98,
+            "wrong_reuses": 96
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 99,
+            "rejected_checks": 63
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 221,
+            "rejected_checks": 182
+          }
+        },
+        {
+          "threshold": 0.55,
+          "threshold_alone": {
+            "hits": 97,
+            "wrong_reuses": 94
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 99,
+            "rejected_checks": 63
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 217,
+            "rejected_checks": 178
+          }
+        },
+        {
+          "threshold": 0.6,
+          "threshold_alone": {
+            "hits": 94,
+            "wrong_reuses": 89
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 98,
+            "rejected_checks": 62
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 209,
+            "rejected_checks": 170
+          }
+        },
+        {
+          "threshold": 0.65,
+          "threshold_alone": {
+            "hits": 84,
+            "wrong_reuses": 73
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 92,
+            "rejected_checks": 56
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 185,
+            "rejected_checks": 146
+          }
+        },
+        {
+          "threshold": 0.7,
+          "threshold_alone": {
+            "hits": 76,
+            "wrong_reuses": 57
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 85,
+            "rejected_checks": 49
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 150,
+            "rejected_checks": 112
+          }
+        },
+        {
+          "threshold": 0.75,
+          "threshold_alone": {
+            "hits": 62,
+            "wrong_reuses": 37
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 71,
+            "rejected_checks": 35
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 97,
+            "rejected_checks": 59
+          }
+        },
+        {
+          "threshold": 0.8,
+          "threshold_alone": {
+            "hits": 50,
+            "wrong_reuses": 23
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 55,
+            "rejected_checks": 20
+          },
+          "check_several": {
+            "hits": 36,
+            "checks": 64,
+            "rejected_checks": 28
+          }
+        },
+        {
+          "threshold": 0.85,
+          "threshold_alone": {
+            "hits": 37,
+            "wrong_reuses": 11
+          },
+          "check_closest": {
+            "hits": 28,
+            "checks": 38,
+            "rejected_checks": 10
+          },
+          "check_several": {
+            "hits": 29,
+            "checks": 40,
+            "rejected_checks": 11
+          }
+        },
+        {
+          "threshold": 0.9,
+          "threshold_alone": {
+            "hits": 22,
+            "wrong_reuses": 5
+          },
+          "check_closest": {
+            "hits": 17,
+            "checks": 23,
+            "rejected_checks": 6
+          },
+          "check_several": {
+            "hits": 18,
+            "checks": 24,
+            "rejected_checks": 6
+          }
+        },
+        {
+          "threshold": 0.95,
+          "threshold_alone": {
+            "hits": 6,
+            "wrong_reuses": 1
+          },
+          "check_closest": {
+            "hits": 5,
+            "checks": 6,
+            "rejected_checks": 1
+          },
+          "check_several": {
+            "hits": 5,
+            "checks": 6,
+            "rejected_checks": 1
+          }
+        }
+      ]
+    },
+    "BAAI/bge-base-en-v1.5": {
+      "dimensions": 768,
+      "ms_per_question": 123.5613019997254,
+      "thresholds": [
+        {
+          "threshold": 0.5,
+          "threshold_alone": {
+            "hits": 98,
+            "wrong_reuses": 95
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 99,
+            "rejected_checks": 63
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 220,
+            "rejected_checks": 181
+          }
+        },
+        {
+          "threshold": 0.55,
+          "threshold_alone": {
+            "hits": 95,
+            "wrong_reuses": 91
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 99,
+            "rejected_checks": 63
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 213,
+            "rejected_checks": 174
+          }
+        },
+        {
+          "threshold": 0.6,
+          "threshold_alone": {
+            "hits": 90,
+            "wrong_reuses": 83
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 95,
+            "rejected_checks": 59
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 200,
+            "rejected_checks": 161
+          }
+        },
+        {
+          "threshold": 0.65,
+          "threshold_alone": {
+            "hits": 79,
+            "wrong_reuses": 65
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 90,
+            "rejected_checks": 54
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 169,
+            "rejected_checks": 130
+          }
+        },
+        {
+          "threshold": 0.7,
+          "threshold_alone": {
+            "hits": 69,
+            "wrong_reuses": 49
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 78,
+            "rejected_checks": 42
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 125,
+            "rejected_checks": 86
+          }
+        },
+        {
+          "threshold": 0.75,
+          "threshold_alone": {
+            "hits": 62,
+            "wrong_reuses": 36
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 67,
+            "rejected_checks": 32
+          },
+          "check_several": {
+            "hits": 37,
+            "checks": 88,
+            "rejected_checks": 51
+          }
+        },
+        {
+          "threshold": 0.8,
+          "threshold_alone": {
+            "hits": 49,
+            "wrong_reuses": 23
+          },
+          "check_closest": {
+            "hits": 33,
+            "checks": 53,
+            "rejected_checks": 20
+          },
+          "check_several": {
+            "hits": 35,
+            "checks": 63,
+            "rejected_checks": 28
+          }
+        },
+        {
+          "threshold": 0.85,
+          "threshold_alone": {
+            "hits": 34,
+            "wrong_reuses": 12
+          },
+          "check_closest": {
+            "hits": 25,
+            "checks": 35,
+            "rejected_checks": 10
+          },
+          "check_several": {
+            "hits": 26,
+            "checks": 37,
+            "rejected_checks": 11
+          }
+        },
+        {
+          "threshold": 0.9,
+          "threshold_alone": {
+            "hits": 18,
+            "wrong_reuses": 4
+          },
+          "check_closest": {
+            "hits": 14,
+            "checks": 18,
+            "rejected_checks": 4
+          },
+          "check_several": {
+            "hits": 15,
+            "checks": 19,
+            "rejected_checks": 4
+          }
+        },
+        {
+          "threshold": 0.95,
+          "threshold_alone": {
+            "hits": 7,
+            "wrong_reuses": 1
+          },
+          "check_closest": {
+            "hits": 6,
+            "checks": 7,
+            "rejected_checks": 1
+          },
+          "check_several": {
+            "hits": 6,
+            "checks": 7,
+            "rejected_checks": 1
+          }
+        }
+      ]
+    },
+    "thenlper/gte-base": {
+      "dimensions": 768,
+      "ms_per_question": 708.4873520000838,
+      "thresholds": [
+        {
+          "threshold": 0.5,
+          "threshold_alone": {
+            "hits": 99,
+            "wrong_reuses": 98
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 99,
+            "rejected_checks": 64
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 221,
+            "rejected_checks": 183
+          }
+        },
+        {
+          "threshold": 0.55,
+          "threshold_alone": {
+            "hits": 99,
+            "wrong_reuses": 98
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 99,
+            "rejected_checks": 64
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 221,
+            "rejected_checks": 183
+          }
+        },
+        {
+          "threshold": 0.6,
+          "threshold_alone": {
+            "hits": 99,
+            "wrong_reuses": 98
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 99,
+            "rejected_checks": 64
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 221,
+            "rejected_checks": 183
+          }
+        },
+        {
+          "threshold": 0.65,
+          "threshold_alone": {
+            "hits": 98,
+            "wrong_reuses": 97
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 99,
+            "rejected_checks": 64
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 221,
+            "rejected_checks": 183
+          }
+        },
+        {
+          "threshold": 0.7,
+          "threshold_alone": {
+            "hits": 98,
+            "wrong_reuses": 95
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 99,
+            "rejected_checks": 64
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 221,
+            "rejected_checks": 183
+          }
+        },
+        {
+          "threshold": 0.75,
+          "threshold_alone": {
+            "hits": 94,
+            "wrong_reuses": 90
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 96,
+            "rejected_checks": 61
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 204,
+            "rejected_checks": 166
+          }
+        },
+        {
+          "threshold": 0.8,
+          "threshold_alone": {
+            "hits": 77,
+            "wrong_reuses": 60
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 87,
+            "rejected_checks": 52
+          },
+          "check_several": {
+            "hits": 38,
+            "checks": 152,
+            "rejected_checks": 114
+          }
+        },
+        {
+          "threshold": 0.85,
+          "threshold_alone": {
+            "hits": 61,
+            "wrong_reuses": 35
+          },
+          "check_closest": {
+            "hits": 34,
+            "checks": 64,
+            "rejected_checks": 30
+          },
+          "check_several": {
+            "hits": 37,
+            "checks": 88,
+            "rejected_checks": 51
+          }
+        },
+        {
+          "threshold": 0.9,
+          "threshold_alone": {
+            "hits": 35,
+            "wrong_reuses": 12
+          },
+          "check_closest": {
+            "hits": 26,
+            "checks": 38,
+            "rejected_checks": 12
+          },
+          "check_several": {
+            "hits": 27,
+            "checks": 40,
+            "rejected_checks": 13
+          }
+        },
+        {
+          "threshold": 0.95,
+          "threshold_alone": {
+            "hits": 12,
+            "wrong_reuses": 3
+          },
+          "check_closest": {
+            "hits": 9,
+            "checks": 12,
+            "rejected_checks": 3
+          },
+          "check_several": {
+            "hits": 9,
+            "checks": 12,
+            "rejected_checks": 3
+          }
+        }
+      ]
+    },
+    "all-mpnet-base-v2": {
+      "dimensions": 768,
+      "ms_per_question": 91.19626600004267,
+      "thresholds": [
+        {
+          "threshold": 0.5,
+          "threshold_alone": {
+            "hits": 55,
+            "wrong_reuses": 29
+          },
+          "check_closest": {
+            "hits": 37,
+            "checks": 66,
+            "rejected_checks": 29
+          },
+          "check_several": {
+            "hits": 39,
+            "checks": 83,
+            "rejected_checks": 44
+          }
+        },
+        {
+          "threshold": 0.55,
+          "threshold_alone": {
+            "hits": 53,
+            "wrong_reuses": 24
+          },
+          "check_closest": {
+            "hits": 36,
+            "checks": 58,
+            "rejected_checks": 22
+          },
+          "check_several": {
+            "hits": 37,
+            "checks": 66,
+            "rejected_checks": 29
+          }
+        },
+        {
+          "threshold": 0.6,
+          "threshold_alone": {
+            "hits": 48,
+            "wrong_reuses": 20
+          },
+          "check_closest": {
+            "hits": 35,
+            "checks": 54,
+            "rejected_checks": 19
+          },
+          "check_several": {
+            "hits": 36,
+            "checks": 58,
+            "rejected_checks": 22
+          }
+        },
+        {
+          "threshold": 0.65,
+          "threshold_alone": {
+            "hits": 41,
+            "wrong_reuses": 14
+          },
+          "check_closest": {
+            "hits": 32,
+            "checks": 44,
+            "rejected_checks": 12
+          },
+          "check_several": {
+            "hits": 32,
+            "checks": 45,
+            "rejected_checks": 13
+          }
+        },
+        {
+          "threshold": 0.7,
+          "threshold_alone": {
+            "hits": 37,
+            "wrong_reuses": 10
+          },
+          "check_closest": {
+            "hits": 30,
+            "checks": 39,
+            "rejected_checks": 9
+          },
+          "check_several": {
+            "hits": 30,
+            "checks": 39,
+            "rejected_checks": 9
+          }
+        },
+        {
+          "threshold": 0.75,
+          "threshold_alone": {
+            "hits": 33,
+            "wrong_reuses": 8
+          },
+          "check_closest": {
+            "hits": 27,
+            "checks": 33,
+            "rejected_checks": 6
+          },
+          "check_several": {
+            "hits": 27,
+            "checks": 33,
+            "rejected_checks": 6
+          }
+        },
+        {
+          "threshold": 0.8,
+          "threshold_alone": {
+            "hits": 26,
+            "wrong_reuses": 2
+          },
+          "check_closest": {
+            "hits": 24,
+            "checks": 26,
+            "rejected_checks": 2
+          },
+          "check_several": {
+            "hits": 24,
+            "checks": 26,
+            "rejected_checks": 2
+          }
+        },
+        {
+          "threshold": 0.85,
+          "threshold_alone": {
+            "hits": 19,
+            "wrong_reuses": 1
+          },
+          "check_closest": {
+            "hits": 18,
+            "checks": 19,
+            "rejected_checks": 1
+          },
+          "check_several": {
+            "hits": 18,
+            "checks": 19,
+            "rejected_checks": 1
+          }
+        },
+        {
+          "threshold": 0.9,
+          "threshold_alone": {
+            "hits": 12,
+            "wrong_reuses": 0
+          },
+          "check_closest": {
+            "hits": 12,
+            "checks": 12,
+            "rejected_checks": 0
+          },
+          "check_several": {
+            "hits": 12,
+            "checks": 12,
+            "rejected_checks": 0
+          }
+        },
+        {
+          "threshold": 0.95,
+          "threshold_alone": {
+            "hits": 6,
+            "wrong_reuses": 0
+          },
+          "check_closest": {
+            "hits": 6,
+            "checks": 6,
+            "rejected_checks": 0
+          },
+          "check_several": {
+            "hits": 6,
+            "checks": 6,
+            "rejected_checks": 0
+          }
+        }
+      ]
+    }
+  }
+}
