@@ -65,6 +65,7 @@ details are.
 | 16 | Wrap-up: README, pinned library versions, git repository, upload to GitHub | done | 2026-12-04 |
 | 17 | Not part of the original brief: a cache that hits more often. Its own embedding model, several cached questions examined per question, repeats found by their text | done | 2026-12-12 |
 | 18 | Not part of the original brief: a vector index that scales. A lookup that no longer copies all vectors, an optional approximate index (FAISS), a benchmark on 100,000 real questions | done | 2026-12-12 |
+| 19 | Upload of steps 17 and 18 to GitHub | done | 2026-12-12 |
 
 Changes to the plan so far:
 
@@ -353,6 +354,7 @@ first column. Status: **fixed** (solved in the code), **worked around**
 | 18 | a million questions were announced and not measured | not done: the set and the memory allow about 100,000 |
 | 18 | 9 of my first tests for the index failed because of the test file | fixed |
 | 18 | `pip` printed a warning about an invalid distribution | accepted; outside this project |
+| 19 | git printed a warning about line ends for every text file | accepted; harmless |
 
 ### Problems in how the system behaves (found by measuring)
 
@@ -4234,3 +4236,78 @@ questions, best first, with either kind of index, also after a restart.
   embedding loses the work done so far.
 - **The lookup from before was timed on 50 lookups per size,** the two
   indexes on 500, because the old lookup takes most of a second at 100,000.
+
+---
+
+## Step 19: upload of steps 17 and 18
+
+Requested on 2026-12-12, after the summary of steps 17 and 18: "yes" to the
+question whether to commit the work and push it to GitHub.
+
+### What was done
+
+| # | What was done | Result |
+| --- | --- | --- |
+| 1 | Searched every file that would be uploaded for the beginning of an Anthropic key (`sk-ant`) | none found |
+| 2 | Searched the same files for the Windows user name and for paths under `C:\Users` | none found; the only places are compiled files in `__pycache__/`, which are not uploaded |
+| 3 | `-m pytest` | 254 tests passed |
+| 4 | `git add -A`, then read the list of what would be committed | 32 files: 14 changed and 18 new. Nothing from `data/` or `.venv/` |
+| 5 | Checked the size of the new result files | 604 KB in 11 files |
+| 6 | `git commit` | commit `77c243b`, "Make the cache hit more often and its lookup scale (steps 17 and 18)" |
+| 7 | `git push origin main` | accepted by GitHub: `7246a0a..77c243b  main -> main` |
+| 8 | Fetched from GitHub and compared the two commits | the same commit on this machine and on GitHub |
+| 9 | Wrote this section and pushed it as a second commit | as in step 16, the record of an upload cannot be part of the commit it describes |
+
+The repository is `https://github.com/Tanya-Roy/semantic-cache`, public, as
+decided in step 16. It now holds 86 files.
+
+The 18 new files:
+
+| Files | Step |
+| --- | --- |
+| `app/vector_index.py` | 18 |
+| `scripts/compare_embedding_models.py` | 17 |
+| `scripts/benchmark_vector_index.py` | 18 |
+| `tests/test_assistant_candidates.py`, `tests/test_compare_embedding_models.py` | 17 |
+| `tests/test_vector_index.py`, `tests/test_benchmark_vector_index.py` | 18 |
+| `eval/results/embedding-models.json` | 17 |
+| `eval/results/replay-0.85-dry-minilm-best3.json`, `replay-0.80-dry-mpnet-best3.json`, `replay-0.75-dry-mpnet-best3.json`, `replay-0.70-dry-mpnet-best3.json`, `replay-0.80-mpnet-best3.json` | 17 |
+| `eval/results/replay-0.80-dry-exact.json`, `replay-0.80-dry-hnsw.json` | 18 |
+| `eval/results/vector-index-benchmark-run1.json`, `vector-index-benchmark-run2.json`, `vector-index-benchmark.json` | 18 |
+
+The 14 changed files: `PROJECT_LOG.md`, `README.md`, `requirements.txt`,
+`app/api.py`, `app/assistant.py`, `app/cache.py`, `app/config.py`,
+`app/index.py`, `app/retrieval.py`, `scripts/check_faithfulness.py`,
+`scripts/replay.py`, `tests/test_cache.py`, `tests/test_config.py`,
+`tests/test_replay.py`.
+
+Not uploaded, because `data/` is in `.gitignore`:
+
+| What | Size | How to get it back |
+| --- | --- | --- |
+| `data/benchmark/quora-duplicates.parquet` | 11 MB | downloaded by `python -m scripts.benchmark_vector_index` |
+| `data/benchmark/quora-all-mpnet-base-v2.npy` | 309 MB | embedded by the same command, which takes hours on a machine like this one |
+| the databases of the replay runs, `data/replay-*.db` | about 6 MB each | written again by each replay |
+
+### Problems met while building
+
+| Problem | Cause | What was done |
+| --- | --- | --- |
+| git printed "LF will be replaced by CRLF the next time Git touches it" for every text file | the files have the line ends of Linux, and git on Windows is set to convert them | harmless; nothing was changed |
+
+### Problems that could come up (did not happen here)
+
+| Possible problem | How you would notice | Fix |
+| --- | --- | --- |
+| Someone installs from the new `requirements.txt` and `faiss-cpu` or `pyarrow` has no ready-made package for their Python | `pip install` tries to compile and fails | both are only needed for `SEMCACHE_VECTOR_INDEX=hnsw` and for the benchmark; remove the two lines, and everything else works |
+| Someone clones the repository and starts the assistant | the first start downloads `all-mpnet-base-v2`, about 420 MB | expected; see step 17 |
+| A result file is overwritten by a new run | `git status` shows it as changed | use `--label` for new replays; restore with `git checkout -- eval/results` |
+
+### Weaknesses that remain
+
+- **The steps were uploaded as one commit.** The order in which things were
+  done is in the run-throughs of steps 17 and 18, not in the history of the
+  repository.
+- **The install from `requirements.txt` on a clean machine is still
+  untested** (step 16), now with two more libraries.
+- **There is still no licence file and no continuous testing** (step 16).
